@@ -3,7 +3,7 @@ import {
   ChangeDetectionStrategy, Component, DestroyRef, Type, afterNextRender, computed, effect, inject, input, signal, untracked,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ENTRIES } from '../content';
 import { categoryOf, conceptLabel, entryById, useCaseLabel } from '../core/catalog';
 import { PrefsService } from '../core/prefs.service';
@@ -283,8 +283,12 @@ export class DetailPage {
         this.demo.set(null);
       });
       const loader = DEMOS[e.id];
+      if (!loader) this.scrollToFragment();
       loader?.().then(cmp => {
-        if (this.entry()?.id === e.id) this.demo.set(cmp);
+        if (this.entry()?.id !== e.id) return;
+        this.demo.set(cmp);
+        // the lazy demo changes the page height, so the router's anchor jump on a direct load lands too early
+        this.scrollToFragment();
       });
     });
   }
@@ -295,6 +299,23 @@ export class DetailPage {
     const nextView = this.view() === 'demo' ? 'code' : 'demo';
     this.view.set(nextView);
     document.getElementById('tab-' + nextView)?.focus();
+  }
+
+  private readonly router = inject(Router);
+
+  private scrollToFragment() {
+    const fragment = this.router.parseUrl(this.router.url).fragment;
+    if (!fragment) return;
+    // instant jump (smooth scrolling needs animation frames, which a direct load does not always get),
+    // repeated once in case the demo's timeline grows after its first render
+    const jump = () => {
+      const el = document.getElementById(fragment);
+      if (!el) return;
+      const offset = innerWidth < 900 ? 72 : 24; // same offset as the router's anchor scrolling (App)
+      scrollTo({ top: el.getBoundingClientRect().top + scrollY - offset, behavior: 'instant' });
+    };
+    setTimeout(jump, 0);
+    setTimeout(jump, 350);
   }
 
   toTop(ev: Event) {

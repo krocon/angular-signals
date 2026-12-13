@@ -50,6 +50,25 @@ Tempo arbeiten deterministisch auf dieser Aufzeichnung. Im Szenario-Editor lasse
 „Ausführen“ spielt die Eingaben in Echtzeit gegen die echten Signals ab und zeichnet die tatsächliche Ausgabe neu auf.
 Vorhanden für `computed` (zwei Eingaben), `debounceSignal`, `throttleSignal` und `timerSignal`.
 
+## Deployment (https://krocon.de/angular-signals/)
+
+```bash
+npm run build:prod
+```
+
+- Baut mit `baseHref: /angular-signals/` (nur in der Produktions-Konfiguration; `npm start` / `ng serve` läuft weiter unter `/`).
+- Hochladen: den **Inhalt** von `dist/angular-signals/browser/` nach `/angular-signals/` auf dem Webspace (also `index.html`, `404.html`, `.htaccess`, `brand/`, `*.js`, `*.css` direkt in diesen Ordner). Die versteckte Datei `.htaccess` mit hochladen.
+- Deep Links wie `/angular-signals/signal/debounceSignal` funktionieren auf Apache über `.htaccess` (aus `public/`, braucht `mod_rewrite`): Alles, was keine Datei oder kein Ordner ist, bekommt `index.html`. Ohne `mod_rewrite` greift `ErrorDocument 404` mit `404.html` (eine Kopie von `index.html`, die `build:prod` anlegt) – die Seite lädt dann auch, aber mit HTTP-Status 404.
+- nginx statt Apache:
+
+  ```nginx
+  location /angular-signals/ {
+    try_files $uri $uri/ /angular-signals/index.html;
+  }
+  ```
+
+- Liegt die Seite einmal unter einem anderen Pfad, `baseHref` in `angular.json` sowie `RewriteBase` und die Pfade in `public/.htaccess` anpassen.
+
 ## Quellen
 
 Alle API-Angaben stammen aus den Typings bzw. der `package.json` von `@angular/core 22.3.3` und
