@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { highlight } from '../core/highlight';
+import { tr } from '../core/i18n';
 
 @Component({
   selector: 'app-code-block',
@@ -9,8 +10,8 @@ import { highlight } from '../core/highlight';
       <div class="code-head">
         <span class="code-lang">{{ label() || (lang() === 'ts' ? 'TypeScript' : 'HTML') }}</span>
         <button type="button" class="code-copy" [class.is-copied]="copied()" (click)="copy()"
-                [attr.aria-label]="(label() || lang()) + ' kopieren'">
-          {{ copied() ? '✓ Kopiert' : 'Kopieren' }}
+                [attr.aria-label]="tr((label() || lang()) + ' kopieren', 'Copy ' + (label() || lang()))">
+          {{ copied() ? tr('✓ Kopiert', '✓ Copied') : tr('Kopieren', 'Copy') }}
         </button>
       </div>
       <pre class="code-pre" tabindex="0"><code [innerHTML]="html()"></code></pre>
@@ -23,6 +24,7 @@ export class CodeBlock {
   readonly label = input<string>('');
   readonly html = computed(() => highlight(this.code(), this.lang()));
   readonly copied = signal(false);
+  readonly tr = tr;
 
   async copy() {
     try {

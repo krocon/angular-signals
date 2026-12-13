@@ -1,8 +1,10 @@
 import { WritableSignal, signal } from '@angular/core';
+import { LocalText, text, tr } from '../core/i18n';
 
 export interface MarbleLane {
   id: string;
-  label: string;
+  /** Display name; usually the signal name, a function for translated labels. */
+  label: LocalText;
   kind: 'input' | 'output';
   /** Parses a value typed into the scenario editor. Defaults to the raw string. */
   parse?: (raw: string) => unknown;
@@ -17,8 +19,8 @@ export interface MarbleEvent {
   t: number;
   lane: string;
   value: unknown;
-  /** Explanation shown when this step is selected. */
-  note?: string;
+  /** Explanation shown when this step is selected (a function follows language switches). */
+  note?: LocalText;
   /** True for the starting values at t = 0. */
   initial?: boolean;
 }
@@ -66,11 +68,11 @@ export class MarbleRecorder {
     this.gaps.set([]);
     const snap = this.snapshot();
     this.events.set(
-      this.lanes.filter(l => l.id in snap).map(l => ({ t: 0, lane: l.id, value: snap[l.id], note: `Startwert von ${l.label}`, initial: true })),
+      this.lanes.filter(l => l.id in snap).map(l => ({ t: 0, lane: l.id, value: snap[l.id], note: () => tr(`Startwert von ${text(l.label)}`, `Initial value of ${text(l.label)}`), initial: true })),
     );
   }
 
-  record(lane: string, value: unknown, note?: string) {
+  record(lane: string, value: unknown, note?: LocalText) {
     const def = this.lanes.find(l => l.id === lane);
     const list = this.events();
     if (!def?.keepDuplicates) {
@@ -114,6 +116,6 @@ export interface MarbleController {
   apply(step: ScenarioStep): void;
   /** How long to keep recording after the last step, e.g. debounce time. */
   settleMs(): number;
-  /** Short hint shown above the timeline. */
-  hint: string;
+  /** Short hint shown above the timeline (a function follows language switches). */
+  hint: LocalText;
 }

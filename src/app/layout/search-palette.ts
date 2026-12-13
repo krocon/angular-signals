@@ -4,6 +4,7 @@ import {
 import { Router } from '@angular/router';
 import { categoryLabel, filterEntries, EMPTY_FILTER } from '../core/catalog';
 import { PrefsService } from '../core/prefs.service';
+import { tr } from '../core/i18n';
 import { SignalEntry } from '../core/models';
 
 /** Command palette: opens with "/" or Ctrl/⌘+K, fully keyboard operable. */
@@ -14,18 +15,18 @@ import { SignalEntry } from '../core/models';
     '(document:keydown)': 'onGlobalKey($event)',
   },
   template: `
-    <dialog #dlg class="palette" aria-label="Suche" (close)="open.set(false)" (click)="backdrop($event)">
+    <dialog #dlg class="palette" [attr.aria-label]="tr('Suche', 'Search')" (close)="open.set(false)" (click)="backdrop($event)">
       <div class="palette-box">
         <div class="palette-input-wrap">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input #inp class="palette-input" type="search" placeholder="Signal oder Utility suchen …" autocomplete="off"
+          <input #inp class="palette-input" type="search" [placeholder]="tr('Signal oder Utility suchen …', 'Search signals and utilities …')" autocomplete="off"
                  role="combobox" aria-controls="palette-list" aria-expanded="true" aria-autocomplete="list"
                  [attr.aria-activedescendant]="results().length ? 'pal-opt-' + active() : null"
                  [value]="query()" (input)="setQuery($any($event.target).value)" (keydown)="onKey($event)">
           <kbd>Esc</kbd>
         </div>
-        <p class="palette-section">{{ query() ? results().length + ' Treffer' : (prefs.recent().length ? 'Zuletzt angesehen' : 'Alle Einträge') }}</p>
-        <ul id="palette-list" class="palette-list" role="listbox" aria-label="Suchergebnisse">
+        <p class="palette-section">{{ query() ? results().length + tr(' Treffer', ' results') : (prefs.recent().length ? tr('Zuletzt angesehen', 'Recently viewed') : tr('Alle Einträge', 'All entries')) }}</p>
+        <ul id="palette-list" class="palette-list" role="listbox" [attr.aria-label]="tr('Suchergebnisse', 'Search results')">
           @for (e of results(); track e.id; let i = $index) {
             <li [id]="'pal-opt-' + i" role="option" [attr.aria-selected]="i === active()" class="palette-item"
                 [class.is-active]="i === active()" (click)="go(e)" (mousemove)="active.set(i)">
@@ -34,10 +35,10 @@ import { SignalEntry } from '../core/models';
               <span class="palette-cat">{{ catLabel(e.category) }}</span>
             </li>
           } @empty {
-            <li class="palette-empty">Nichts gefunden. Versuche z. B. „zeit“, „array“ oder „rxjs“.</li>
+            <li class="palette-empty">{{ tr('Nichts gefunden. Versuche z. B. „zeit“, „array“ oder „rxjs“.', 'Nothing found. Try e.g. “time”, “array” or “rxjs”.') }}</li>
           }
         </ul>
-        <footer class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> wählen</span><span><kbd>Enter</kbd> öffnen</span><span><kbd>/</kbd> oder <kbd>Ctrl K</kbd> Suche</span></footer>
+        <footer class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> {{ tr('wählen', 'select') }}</span><span><kbd>Enter</kbd> {{ tr('öffnen', 'open') }}</span><span><kbd>/</kbd> {{ tr('oder', 'or') }} <kbd>Ctrl K</kbd> {{ tr('Suche', 'search') }}</span></footer>
       </div>
     </dialog>
   `,
@@ -51,6 +52,7 @@ export class SearchPalette {
   readonly query = signal('');
   readonly active = signal(0);
   readonly catLabel = categoryLabel;
+  readonly tr = tr;
 
   readonly results = computed<SignalEntry[]>(() => {
     const q = this.query().trim();

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, signal, untracked } from '@angular/core';
 import { timerSignal } from '@ddtmm/angular-signal-generators';
+import { tr } from '../core/i18n';
 import { queryParamSignal } from '../core/url-state';
 import { MarbleController, MarbleRecorder, ScenarioStep } from '../shared/marble';
 import { MarbleTimeline } from '../shared/marble-timeline';
@@ -16,7 +17,7 @@ type Action = (typeof ACTIONS)[number];
     <div class="demo-grid">
       <div class="demo-controls">
         <label class="field">
-          <span class="field-label">Intervall <code>interval</code></span>
+          <span class="field-label">{{ tr('Intervall', 'Interval') }} <code>interval</code></span>
           <input type="range" min="200" max="2000" step="100" [value]="interval()" (input)="interval.set(+$any($event.target).value)">
           <span class="field-value">{{ interval() }} ms</span>
         </label>
@@ -41,6 +42,7 @@ type Action = (typeof ACTIONS)[number];
   `,
 })
 export class TimerDemo {
+  readonly tr = tr;
   readonly interval = queryParamSignal('interval', 1000);
   readonly timer = timerSignal(this.interval, this.interval);
   readonly dots = Array.from({ length: 10 }, (_, i) => i);
@@ -48,14 +50,14 @@ export class TimerDemo {
   readonly flow = [
     { label: 'interval', value: () => this.interval(), kind: 'input' as const },
     
-    { label: 'timerSignal', caption: 'timerSignal(interval, interval)', value: () => `${this.timer.state()} · alle ${this.interval()} ms`, kind: 'transform' as const },
+    { label: 'timerSignal', caption: 'timerSignal(interval, interval)', value: () => `${this.timer.state()} · ${tr('alle', 'every')} ${this.interval()} ms`, kind: 'transform' as const },
     { label: 'timer', value: () => this.timer(), kind: 'output' as const },
     { label: 'timer.state', value: () => this.timer.state(), kind: 'output' as const },
   ];
 
   readonly recorder = new MarbleRecorder(
     [
-      { id: 'control', label: 'Steuerung', kind: 'input', keepDuplicates: true, options: [...ACTIONS] },
+      { id: 'control', label: () => tr('Steuerung', 'Control'), kind: 'input', keepDuplicates: true, options: [...ACTIONS] },
       { id: 'timer', label: 'timer', kind: 'output' },
     ],
     () => ({ timer: this.timer() }),
@@ -63,7 +65,11 @@ export class TimerDemo {
 
   readonly marble: MarbleController = {
     recorder: this.recorder,
-    hint: 'Oben die Steuerbefehle, unten jeder Tick. Während der Pause entstehen keine Ticks; resume() setzt mit der Restzeit fort.',
+    hint: () =>
+      tr(
+        'Oben die Steuerbefehle, unten jeder Tick. Während der Pause entstehen keine Ticks; resume() setzt mit der Restzeit fort.',
+        'Control commands on top, every tick below. No ticks while paused; resume() continues with the remaining time.',
+      ),
     scenario: signal<ScenarioStep[]>([
       { t: 0, lane: 'control', value: 'restart' },
       { t: 2600, lane: 'control', value: 'pause' },
@@ -87,16 +93,20 @@ export class TimerDemo {
         const now = this.recorder.elapsed();
         const gap = Math.round(now - this.lastTickAt);
         this.lastTickAt = now;
-        this.recorder.record('timer', v, v === 0 ? 'Zähler steht auf 0 (Neustart).' : `Tick Nr. ${v} – ${gap} ms nach der letzten Änderung.`);
+        this.recorder.record('timer', v, () =>
+          v === 0
+            ? tr('Zähler steht auf 0 (Neustart).', 'Counter is at 0 (restart).')
+            : tr(`Tick Nr. ${v} – ${gap} ms nach der letzten Änderung.`, `Tick #${v} – ${gap} ms after the last change.`),
+        );
       });
     });
   }
 
   act(action: Action) {
-    const notes: Record<Action, string> = {
-      pause: 'pause(): Restzeit wird gemerkt, keine Ticks mehr.',
-      resume: 'resume(): läuft mit der gemerkten Restzeit weiter.',
-      restart: 'restart(): Zähler beginnt von vorn.',
+    const notes: Record<Action, () => string> = {
+      pause: () => tr('pause(): Restzeit wird gemerkt, keine Ticks mehr.', 'pause(): remaining time is stored, no more ticks.'),
+      resume: () => tr('resume(): läuft mit der gemerkten Restzeit weiter.', 'resume(): continues with the stored remaining time.'),
+      restart: () => tr('restart(): Zähler beginnt von vorn.', 'restart(): counter starts over.'),
     };
     this.timer[action]();
     this.recorder.record('control', action, notes[action]);

@@ -226,7 +226,21 @@
   .rail-item:hover { color: var(--c-primary); }
   .rail-item.is-active { color: var(--c-primary); }
   .rail-item.is-active::before { opacity: 1; transform: scaleY(1); }
-  .rail-theme { margin-block-start: auto; }
+  .rail-lang {
+    display: flex; justify-content: center; gap: 2px; margin: auto auto 0.25rem; padding: 2px;
+    border: 1px solid var(--c-senary); border-radius: 999px;
+  }
+  .rail-lang button {
+    border: none; background: none; padding: 0.2rem 0.45rem; border-radius: 999px;
+    font: 500 0.7rem/1.2 var(--font-mono); color: var(--c-quaternary); transition: color 0.3s ease, background-color 0.3s ease;
+  }
+  .rail-lang button:hover { color: var(--c-primary); }
+  .rail-lang button[aria-pressed='true'] { background: var(--c-septenary); color: var(--c-primary); }
+  .rail-imprint {
+    display: block; margin-block-start: 0.25rem; padding-block: 0.5rem; text-align: center;
+    font-size: 0.7rem; color: var(--c-quaternary); transition: color 0.3s ease;
+  }
+  .rail-imprint:hover { color: var(--c-primary); }
 
   /* ---------- Section navigation ---------- */
   .secnav {
@@ -293,6 +307,7 @@
     .mobile-brand .brand-logo { block-size: 28px; }
     .bar-btn { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: none; background: none; color: var(--c-tertiary); border-radius: var(--radius-sm); }
     .bar-btn:hover { color: var(--c-primary); background: var(--c-septenary); }
+    .bar-lang { font: 500 0.78rem/1 var(--font-mono); letter-spacing: 0.02em; }
     .content { padding-inline: 1.1rem; }
     main { padding-block: 1.25rem 2rem; }
 
@@ -303,7 +318,8 @@
       flex-direction: row; align-items: stretch; padding: 0.25rem 0.5rem; background: var(--page-bg);
       border-inline-end: none; border-block-end: 1px solid var(--c-senary); backdrop-filter: none;
     }
-    app-root.menu-open .rail-logo, app-root.menu-open .rail-search { display: none; }
+    app-root.menu-open .rail-logo, app-root.menu-open .rail-search,
+    app-root.menu-open .rail-lang, app-root.menu-open .rail-imprint { display: none; }
     app-root.menu-open .rail-list { display: flex; flex: 1; }
     app-root.menu-open .rail-list li { flex: 1; }
     app-root.menu-open .rail-item { padding-block: 0.7rem; gap: 0.3rem; font-size: 0.75rem; }

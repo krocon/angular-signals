@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, input, signal, untracked } from '@angular/core';
 import { formatValue } from '../core/format';
+import { tr } from '../core/i18n';
 
 interface HistoryItem { t: number; value: string; }
 
@@ -8,16 +9,16 @@ interface HistoryItem { t: number; value: string; }
   selector: 'app-value-history',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="history" [attr.aria-label]="'Änderungsverlauf von ' + label()">
+    <section class="history" [attr.aria-label]="tr('Änderungsverlauf von ', 'Change history of ') + label()">
       <header class="history-head">
-        <span class="history-title">Verlauf · <code>{{ label() }}</code></span>
-        <button type="button" class="link-btn" (click)="clear()">leeren</button>
+        <span class="history-title">{{ tr('Verlauf', 'History') }} · <code>{{ label() }}</code></span>
+        <button type="button" class="link-btn" (click)="clear()">{{ tr('leeren', 'clear') }}</button>
       </header>
       <ol class="history-list" reversed>
         @for (item of items(); track $index) {
           <li [class.is-latest]="$first"><span class="history-time">+{{ item.t }} ms</span><code>{{ item.value }}</code></li>
         } @empty {
-          <li class="history-empty">Noch keine Änderung.</li>
+          <li class="history-empty">{{ tr('Noch keine Änderung.', 'No changes yet.') }}</li>
         }
       </ol>
     </section>
@@ -27,6 +28,7 @@ export class ValueHistory {
   readonly label = input.required<string>();
   readonly value = input.required<() => unknown>();
   readonly max = input(6);
+  readonly tr = tr;
   readonly items = signal<HistoryItem[]>([]);
   private t0 = performance.now();
 

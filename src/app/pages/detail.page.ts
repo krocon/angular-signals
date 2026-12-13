@@ -7,6 +7,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ENTRIES } from '../content';
 import { categoryOf, conceptLabel, entryById, useCaseLabel } from '../core/catalog';
 import { PrefsService } from '../core/prefs.service';
+import { lang, tr } from '../core/i18n';
 import { DEMOS } from '../demos/registry';
 import { CodeBlock } from '../shared/code-block';
 import { EntryCard } from '../shared/entry-card';
@@ -23,30 +24,30 @@ import { NotFoundPage } from './not-found.page';
         <div class="detail-layout">
           <article class="detail-main">
             <header class="docs-hero">
-              <nav class="docs-breadcrumb" aria-label="Brotkrumen">
+              <nav class="docs-breadcrumb" [attr.aria-label]="tr('Brotkrumen', 'Breadcrumb')">
                 <a routerLink="/katalog" [queryParams]="{ cat: e.category }">{{ cat()!.label }}</a>
               </nav>
               <h1 class="docs-title">{{ e.name }}</h1>
               <p class="docs-lead" [innerHTML]="e.summary | md"></p>
               <div class="hero-actions">
                 <button type="button" class="hero-icon" [class.is-on]="fav()" (click)="prefs.toggleFavorite(e.id)" [attr.aria-pressed]="fav()"
-                        [attr.aria-label]="fav() ? 'Aus Favoriten entfernen' : 'Merken'" [title]="fav() ? 'Gemerkt' : 'Merken'">
+                        [attr.aria-label]="fav() ? tr('Aus Favoriten entfernen', 'Remove from favourites') : tr('Merken', 'Save')" [title]="fav() ? tr('Gemerkt', 'Saved') : tr('Merken', 'Save')">
                   <svg viewBox="0 0 24 24" width="18" height="18" [attr.fill]="fav() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>
                 </button>
-                <button type="button" class="hero-icon" [class.is-on]="shared()" (click)="share()" aria-label="Link zu dieser Seite kopieren" [title]="shared() ? 'Link kopiert' : 'Link teilen'">
+                <button type="button" class="hero-icon" [class.is-on]="shared()" (click)="share()" [attr.aria-label]="tr('Link zu dieser Seite kopieren', 'Copy link to this page')" [title]="shared() ? tr('Link kopiert', 'Link copied') : tr('Link teilen', 'Share link')">
                   @if (shared()) {
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
                   } @else {
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
                   }
                 </button>
-                <span class="sr-only" aria-live="polite">{{ shared() ? 'Link kopiert' : '' }}</span>
+                <span class="sr-only" aria-live="polite">{{ shared() ? tr('Link kopiert', 'Link copied') : '' }}</span>
               </div>
             </header>
             <app-code-block class="import-block" [code]="importLine()" lang="ts" label="Import" />
 
-            <section id="demo" class="demo-shell" aria-label="Interaktives Beispiel">
-              <div class="demo-tabs" role="tablist" aria-label="Ansicht">
+            <section id="demo" class="demo-shell" [attr.aria-label]="tr('Interaktives Beispiel', 'Interactive example')">
+              <div class="demo-tabs" role="tablist" [attr.aria-label]="tr('Ansicht', 'View')">
                 <button type="button" role="tab" id="tab-demo" aria-controls="panel-demo" [attr.aria-selected]="view() === 'demo'"
                         [attr.tabindex]="view() === 'demo' ? 0 : -1" (click)="view.set('demo')" (keydown)="tabKey($event)">
                   <span class="live-dot" aria-hidden="true"></span> Demo
@@ -62,81 +63,81 @@ import { NotFoundPage } from './not-found.page';
                 @if (demo(); as cmp) {
                   <ng-container *ngComponentOutlet="cmp" />
                 } @else {
-                  <p class="demo-loading">Demo wird geladen …</p>
+                  <p class="demo-loading">{{ tr('Demo wird geladen …', 'Loading demo …') }}</p>
                 }
               </div>
               <div id="panel-code" role="tabpanel" aria-labelledby="tab-code" class="demo-panel code-panel" [hidden]="view() !== 'code'">
                 <app-code-block [code]="e.code.ts" lang="ts" label="TypeScript" />
-                <app-code-block [code]="e.code.html" lang="html" label="HTML-Template" />
-                <p class="demo-note">Der Code zeigt den Kern der Demo. Die Live-Demo nutzt dieselben Aufrufe und ergänzt nur Anzeige-Elemente wie Verlauf, Signal-Fluss und Zeitstrahl.</p>
+                <app-code-block [code]="e.code.html" lang="html" [label]="tr('HTML-Template', 'HTML template')" />
+                <p class="demo-note">{{ tr('Der Code zeigt den Kern der Demo. Die Live-Demo nutzt dieselben Aufrufe und ergänzt nur Anzeige-Elemente wie Verlauf, Signal-Fluss und Zeitstrahl.', 'The code shows the core of the demo. The live demo uses the same calls and only adds display elements such as history, signal flow and timeline.') }}</p>
               </div>
             </section>
 
             <section id="zweck" class="doc-section">
-              <h2>Zweck &amp; typische Verwendung</h2>
+              <h2>{{ tr('Zweck & typische Verwendung', 'Purpose & typical usage') }}</h2>
               @for (p of e.purpose; track $index) { <p [innerHTML]="p | md"></p> }
             </section>
 
             <section id="api" class="doc-section">
-              <h2>API-Signatur</h2>
+              <h2>{{ tr('API-Signatur', 'API signature') }}</h2>
               @for (s of e.signatures; track $index) {
-                <app-code-block [code]="s.code" lang="ts" [label]="s.label || 'Signatur'" />
+                <app-code-block [code]="s.code" lang="ts" [label]="s.label || tr('Signatur', 'Signature')" />
               }
               <div class="table-wrap">
                 <table class="param-table">
-                  <caption class="sr-only">Parameter von {{ e.name }}</caption>
-                  <thead><tr><th scope="col">Parameter</th><th scope="col">Typ</th><th scope="col">Beschreibung</th></tr></thead>
+                  <caption class="sr-only">{{ tr('Parameter von', 'Parameters of') }} {{ e.name }}</caption>
+                  <thead><tr><th scope="col">{{ tr('Parameter', 'Parameter') }}</th><th scope="col">{{ tr('Typ', 'Type') }}</th><th scope="col">{{ tr('Beschreibung', 'Description') }}</th></tr></thead>
                   <tbody>
                     @for (p of e.params; track p.name) {
                       <tr><td><code>{{ p.name }}</code>@if (p.optional) {<span class="opt">optional</span>}</td><td><code class="type">{{ p.type }}</code></td><td [innerHTML]="p.description | md"></td></tr>
                     }
-                    <tr class="returns"><td><strong>Rückgabe</strong></td><td><code class="type">{{ e.returns.type }}</code></td><td [innerHTML]="e.returns.description | md"></td></tr>
+                    <tr class="returns"><td><strong>{{ tr('Rückgabe', 'Returns') }}</strong></td><td><code class="type">{{ e.returns.type }}</code></td><td [innerHTML]="e.returns.description | md"></td></tr>
                   </tbody>
                 </table>
               </div>
-              <p class="doc-meta"><a routerLink="/api" [fragment]="'api-' + e.id">→ In der API-Referenz ansehen</a></p>
+              <p class="doc-meta"><a routerLink="/api" [fragment]="'api-' + e.id">→ {{ tr('In der API-Referenz ansehen', 'View in the API reference') }}</a></p>
             </section>
 
             <section id="io" class="doc-section">
-              <h2>Eingabe &amp; Ausgabe in der Demo</h2>
+              <h2>{{ tr('Eingabe & Ausgabe in der Demo', 'Input & output in the demo') }}</h2>
               <div class="io-grid">
                 <div class="io-col">
-                  <h3>Eingabe</h3>
+                  <h3>{{ tr('Eingabe', 'Input') }}</h3>
                   <dl>@for (i of e.inputs; track i.name) { <dt><code>{{ i.name }}</code> <span class="type">{{ i.type }}</span></dt><dd [innerHTML]="i.description | md"></dd> }</dl>
                 </div>
                 <div class="io-arrow" aria-hidden="true">→</div>
                 <div class="io-col">
-                  <h3>Ausgabe</h3>
+                  <h3>{{ tr('Ausgabe', 'Output') }}</h3>
                   <dl>@for (o of e.outputs; track o.name) { <dt><code>{{ o.name }}</code> <span class="type">{{ o.type }}</span></dt><dd [innerHTML]="o.description | md"></dd> }</dl>
                 </div>
               </div>
             </section>
 
             <section id="wann" class="doc-section">
-              <h2>Wann ist das nützlich?</h2>
+              <h2>{{ tr('Wann ist das nützlich?', 'When is it useful?') }}</h2>
               <ul class="bullets">@for (w of e.whenUseful; track $index) { <li [innerHTML]="w | md"></li> }</ul>
             </section>
 
             <section id="aenderung" class="doc-section">
-              <h2>Was passiert bei einer Änderung?</h2>
+              <h2>{{ tr('Was passiert bei einer Änderung?', 'What happens on a change?') }}</h2>
               <p class="callout" [innerHTML]="e.onChange | md"></p>
             </section>
 
             <section id="stolperstellen" class="doc-section">
-              <h2>Häufige Stolperstellen</h2>
+              <h2>{{ tr('Häufige Stolperstellen', 'Common pitfalls') }}</h2>
               <ul class="bullets warn">@for (w of e.pitfalls; track $index) { <li [innerHTML]="w | md"></li> }</ul>
             </section>
 
             @if (e.comparison?.length) {
               <section id="vergleich" class="doc-section">
-                <h2>Vergleich</h2>
+                <h2>{{ tr('Vergleich', 'Comparison') }}</h2>
                 <div class="compare-grid">
                   @for (c of e.comparison; track $index) {
                     <div class="compare-card" [id]="'vergleich-' + $index">
-                      <span class="compare-kind">{{ c.kind === 'rxjs' ? 'RxJS-Muster' : 'Angular-Bordmittel' }}</span>
+                      <span class="compare-kind">{{ c.kind === 'rxjs' ? tr('RxJS-Muster', 'RxJS pattern') : tr('Angular-Bordmittel', 'Built into Angular') }}</span>
                       <h3>{{ c.title }}</h3>
                       <p [innerHTML]="c.text | md"></p>
-                      @if (c.code) { <app-code-block [code]="c.code" lang="ts" label="Zum Vergleich" /> }
+                      @if (c.code) { <app-code-block [code]="c.code" lang="ts" [label]="tr('Zum Vergleich', 'For comparison')" /> }
                     </div>
                   }
                 </div>
@@ -144,15 +145,15 @@ import { NotFoundPage } from './not-found.page';
             }
 
             <section id="kompatibilitaet" class="doc-section">
-              <h2>Kompatibilität</h2>
+              <h2>{{ tr('Kompatibilität', 'Compatibility') }}</h2>
               <dl class="compat">
-                <dt>Paket</dt><dd><code>{{ e.compatibility.package }}</code></dd>
-                <dt>Geprüft mit</dt><dd><code>{{ e.compatibility.verifiedWith }}</code></dd>
-                <dt>Angabe</dt><dd [innerHTML]="e.compatibility.statement | md"></dd>
-                <dt>Quelle</dt><dd>{{ e.compatibility.source }}</dd>
-                <dt>Einordnung</dt>
+                <dt>{{ tr('Paket', 'Package') }}</dt><dd><code>{{ e.compatibility.package }}</code></dd>
+                <dt>{{ tr('Geprüft mit', 'Verified with') }}</dt><dd><code>{{ e.compatibility.verifiedWith }}</code></dd>
+                <dt>{{ tr('Angabe', 'Statement') }}</dt><dd [innerHTML]="e.compatibility.statement | md"></dd>
+                <dt>{{ tr('Quelle', 'Source') }}</dt><dd>{{ e.compatibility.source }}</dd>
+                <dt>{{ tr('Einordnung', 'Classification') }}</dt>
                 <dd>
-                  <ul class="tag-list" aria-label="Einordnung">
+                  <ul class="tag-list" [attr.aria-label]="tr('Einordnung', 'Classification')">
                     @for (u of e.useCases; track u) { <li><a class="tag tag-link" routerLink="/katalog" [queryParams]="{ use: u }">{{ useCase(u) }}</a></li> }
                     @for (c of e.concepts; track c) { <li><a class="tag tag-link is-concept" routerLink="/katalog" [queryParams]="{ concept: c }">{{ concept(c) }}</a></li> }
                   </ul>
@@ -163,25 +164,25 @@ import { NotFoundPage } from './not-found.page';
             </section>
 
             <section id="links" class="doc-section">
-              <h2>Weiterführend</h2>
+              <h2>{{ tr('Weiterführend', 'Further reading') }}</h2>
               <ul class="link-list">
                 @for (l of e.links; track l.url) { <li><a [href]="l.url" target="_blank" rel="noopener">{{ l.label }} ↗</a></li> }
               </ul>
             </section>
 
             <section id="verwandt" class="doc-section">
-              <h2>Verwandte Funktionen</h2>
+              <h2>{{ tr('Verwandte Funktionen', 'Related functions') }}</h2>
               <div class="card-grid compact">@for (r of related(); track r.id) { <app-entry-card [entry]="r" /> }</div>
             </section>
 
-            <nav class="pager" aria-label="Vorheriger und nächster Eintrag">
-              @if (prev(); as p) { <a class="pager-link" [routerLink]="['/signal', p.id]"><span>← Vorheriger</span><code>{{ p.name }}</code></a> } @else { <span></span> }
-              @if (next(); as n) { <a class="pager-link is-next" [routerLink]="['/signal', n.id]"><span>Nächster →</span><code>{{ n.name }}</code></a> }
+            <nav class="pager" [attr.aria-label]="tr('Vorheriger und nächster Eintrag', 'Previous and next entry')">
+              @if (prev(); as p) { <a class="pager-link" [routerLink]="['/signal', p.id]"><span>← {{ tr('Vorheriger', 'Previous') }}</span><code>{{ p.name }}</code></a> } @else { <span></span> }
+              @if (next(); as n) { <a class="pager-link is-next" [routerLink]="['/signal', n.id]"><span>{{ tr('Nächster', 'Next') }} →</span><code>{{ n.name }}</code></a> }
             </nav>
           </article>
 
           <aside class="toc-aside" aria-labelledby="toc-title">
-            <p id="toc-title" class="toc-title">Auf dieser Seite</p>
+            <p id="toc-title" class="toc-title">{{ tr('Auf dieser Seite', 'On this page') }}</p>
             <ul class="toc">
               @for (s of toc(); track s.id) {
                 <li [class.is-nested]="s.level === 2">
@@ -192,7 +193,7 @@ import { NotFoundPage } from './not-found.page';
             </ul>
             <a class="toc-top" href="#" (click)="toTop($event)">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-              Zurück nach oben
+              {{ tr('Zurück nach oben', 'Back to top') }}
             </a>
           </aside>
         </div>
@@ -220,27 +221,28 @@ export class DetailPage {
   readonly view = signal<'demo' | 'code'>('demo');
   readonly demo = signal<Type<unknown> | null>(null);
   readonly shared = signal(false);
+  readonly tr = tr;
 
   readonly toc = computed(() => {
     const e = this.entry();
-    const items: { id: string; label: string; level: 1 | 2 }[] = [{ id: 'demo', label: 'Live-Demo', level: 1 }];
-    if (e?.demo.marble) items.push({ id: 'marble-title', label: 'Zeitstrahl', level: 2 });
+    const items: { id: string; label: string; level: 1 | 2 }[] = [{ id: 'demo', label: tr('Live-Demo', 'Live demo'), level: 1 }];
+    if (e?.demo.marble) items.push({ id: 'marble-title', label: tr('Zeitstrahl', 'Timeline'), level: 2 });
     items.push(
-      { id: 'zweck', label: 'Zweck & Verwendung', level: 1 },
-      { id: 'api', label: 'API-Signatur', level: 1 },
-      { id: 'io', label: 'Eingabe & Ausgabe', level: 1 },
-      { id: 'wann', label: 'Wann ist das nützlich?', level: 1 },
-      { id: 'aenderung', label: 'Was passiert bei einer Änderung?', level: 1 },
-      { id: 'stolperstellen', label: 'Häufige Stolperstellen', level: 1 },
+      { id: 'zweck', label: tr('Zweck & Verwendung', 'Purpose & usage'), level: 1 },
+      { id: 'api', label: tr('API-Signatur', 'API signature'), level: 1 },
+      { id: 'io', label: tr('Eingabe & Ausgabe', 'Input & output'), level: 1 },
+      { id: 'wann', label: tr('Wann ist das nützlich?', 'When is it useful?'), level: 1 },
+      { id: 'aenderung', label: tr('Was passiert bei einer Änderung?', 'What happens on a change?'), level: 1 },
+      { id: 'stolperstellen', label: tr('Häufige Stolperstellen', 'Common pitfalls'), level: 1 },
     );
     if (e?.comparison?.length) {
-      items.push({ id: 'vergleich', label: 'Vergleich', level: 1 });
+      items.push({ id: 'vergleich', label: tr('Vergleich', 'Comparison'), level: 1 });
       e.comparison.forEach((c, i) => items.push({ id: 'vergleich-' + i, label: c.title, level: 2 }));
     }
     items.push(
-      { id: 'kompatibilitaet', label: 'Kompatibilität', level: 1 },
-      { id: 'links', label: 'Weiterführend', level: 1 },
-      { id: 'verwandt', label: 'Verwandte Funktionen', level: 1 },
+      { id: 'kompatibilitaet', label: tr('Kompatibilität', 'Compatibility'), level: 1 },
+      { id: 'links', label: tr('Weiterführend', 'Further reading'), level: 1 },
+      { id: 'verwandt', label: tr('Verwandte Funktionen', 'Related functions'), level: 1 },
     );
     return items;
   });

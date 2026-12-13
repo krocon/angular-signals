@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CATEGORIES, ENTRIES } from '../content';
 import { categoryOf, entryById } from '../core/catalog';
+import { tr } from '../core/i18n';
 
 /**
  * Second navigation column (like the section navigation on angular.dev).
@@ -20,7 +21,7 @@ import { categoryOf, entryById } from '../core/catalog';
       @switch (mode().kind) {
         @case ('detail') {
           @if (detailCat(); as c) {
-            <a class="secnav-back" routerLink="/katalog" [queryParams]="{ cat: c.id }" [attr.aria-label]="'Zurück zur Kategorie ' + c.label">
+            <a class="secnav-back" routerLink="/katalog" [queryParams]="{ cat: c.id }" [attr.aria-label]="tr('Zurück zur Kategorie ', 'Back to category ') + c.label">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
               <span>{{ c.label }}</span>
             </a>
@@ -33,7 +34,7 @@ import { categoryOf, entryById } from '../core/catalog';
           }
         }
         @case ('api') {
-          <p class="secnav-header">API-Referenz</p>
+          <p class="secnav-header">{{ tr('API-Referenz', 'API reference') }}</p>
           @for (g of apiGroups; track g.cat.id) {
             <p class="secnav-group">{{ g.cat.label }}</p>
             <ul class="secnav-list">
@@ -47,16 +48,16 @@ import { categoryOf, entryById } from '../core/catalog';
           <p class="secnav-header">Signals</p>
           <ul class="secnav-list">
             <li><a class="secnav-item" routerLink="/katalog" [class.is-active]="mode().kind === 'catalog' && !mode().cat"
-                   [attr.aria-current]="mode().kind === 'catalog' && !mode().cat ? 'page' : null">Alle Einträge <span class="secnav-count">{{ total }}</span></a></li>
+                   [attr.aria-current]="mode().kind === 'catalog' && !mode().cat ? 'page' : null">{{ tr('Alle Einträge', 'All entries') }} <span class="secnav-count">{{ total }}</span></a></li>
             @for (c of categories; track c.id) {
               <li><a class="secnav-item" routerLink="/katalog" [queryParams]="{ cat: c.id }" [class.is-active]="mode().cat === c.id"
                      [attr.aria-current]="mode().cat === c.id ? 'page' : null">{{ c.label }} <span class="secnav-count">{{ count(c.id) }}</span></a></li>
             }
           </ul>
-          <p class="secnav-header">Einstieg</p>
+          <p class="secnav-header">{{ tr('Einstieg', 'Start here') }}</p>
           <ul class="secnav-list">
-            <li><a class="secnav-item" routerLink="/getting-started" [class.is-active]="mode().kind === 'start'">Installation &amp; erste Schritte</a></li>
-            <li><a class="secnav-item" routerLink="/signal/computed" fragment="demo">Zeitstrahl ausprobieren</a></li>
+            <li><a class="secnav-item" routerLink="/getting-started" [class.is-active]="mode().kind === 'start'">{{ tr('Installation & erste Schritte', 'Installation & first steps') }}</a></li>
+            <li><a class="secnav-item" routerLink="/signal/computed" fragment="demo">{{ tr('Zeitstrahl ausprobieren', 'Try the timeline') }}</a></li>
           </ul>
         }
       }
@@ -67,6 +68,7 @@ export class SideNav {
   private readonly router = inject(Router);
   readonly categories = CATEGORIES;
   readonly total = ENTRIES.length;
+  readonly tr = tr;
 
   private readonly url = toSignal(
     this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(() => this.router.url)),
@@ -89,7 +91,7 @@ export class SideNav {
   });
   readonly siblings = computed(() => ENTRIES.filter(e => e.category === this.detailCat()?.id));
   readonly label = computed(() =>
-    this.mode().kind === 'detail' ? `Kategorie ${this.detailCat()?.label ?? ''}` : this.mode().kind === 'api' ? 'API-Index' : 'Kategorien',
+    this.mode().kind === 'detail' ? tr('Kategorie ', 'Category ') + (this.detailCat()?.label ?? '') : this.mode().kind === 'api' ? tr('API-Index', 'API index') : tr('Kategorien', 'Categories'),
   );
 
   readonly apiGroups = CATEGORIES.map(cat => ({ cat, entries: ENTRIES.filter(e => e.category === cat.id) })).filter(g => g.entries.length);

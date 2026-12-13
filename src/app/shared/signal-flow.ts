@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, signal, untracked } from '@angular/core';
 import { formatValue } from '../core/format';
+import { LocalText, text, tr } from '../core/i18n';
 
 export interface FlowNode {
   label: string;
@@ -7,7 +8,7 @@ export interface FlowNode {
   value: () => unknown;
   kind: 'input' | 'transform' | 'output';
   /** Optional caption, e.g. the function name for the transform node. */
-  caption?: string;
+  caption?: LocalText;
 }
 
 /**
@@ -18,14 +19,14 @@ export interface FlowNode {
   selector: 'app-signal-flow',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <figure class="flow" [attr.aria-label]="'Signal-Fluss: ' + summary()">
+    <figure class="flow" [attr.aria-label]="tr('Signal-Fluss: ', 'Signal flow: ') + summary()">
       <span class="wire is-in" [class.is-hot]="inHot()" aria-hidden="true"><i></i></span>
       <div class="flow-signal">
         @for (n of transforms(); track n.label) {
           <div class="flow-node is-transform" [class.is-hot]="hot().has(n.label)">
             <span class="flow-kind">Signal</span>
             <span class="flow-label">{{ n.label }}</span>
-            @if (n.caption) { <code class="flow-caption">{{ n.caption }}</code> }
+            @if (n.caption) { <code class="flow-caption">{{ text(n.caption) }}</code> }
             <output class="flow-value">{{ fmt(n.value()) }}</output>
           </div>
         }
@@ -43,6 +44,8 @@ export class SignalFlow {
   readonly inHot = computed(() => this.inputs().some(n => this.hot().has(n.label)));
   readonly outHot = computed(() => this.outputs().some(n => this.hot().has(n.label)));
   readonly fmt = formatValue;
+  readonly text = text;
+  readonly tr = tr;
 
   readonly summary = computed(() =>
     this.nodes()

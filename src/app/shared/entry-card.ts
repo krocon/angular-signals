@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { categoryOf, sourceLabel } from '../core/catalog';
 import { SignalEntry } from '../core/models';
 import { PrefsService } from '../core/prefs.service';
+import { tr } from '../core/i18n';
 import { DEMOS } from '../demos/registry';
 
 @Component({
@@ -14,7 +15,7 @@ import { DEMOS } from '../demos/registry';
       <header class="card-head">
         <span class="card-cat" [title]="cat().label"><span aria-hidden="true">{{ cat().glyph }}</span> {{ cat().label }}</span>
         <button type="button" class="fav-btn" [class.is-on]="fav()" (click)="prefs.toggleFavorite(entry().id)"
-                [attr.aria-pressed]="fav()" [attr.aria-label]="(fav() ? 'Aus Favoriten entfernen: ' : 'Zu Favoriten: ') + entry().name">
+                [attr.aria-pressed]="fav()" [attr.aria-label]="(fav() ? tr('Aus Favoriten entfernen: ', 'Remove from favourites: ') : tr('Zu Favoriten: ', 'Add to favourites: ')) + entry().name">
           {{ fav() ? '★' : '☆' }}
         </button>
       </header>
@@ -26,10 +27,10 @@ import { DEMOS } from '../demos/registry';
       </ul>
       <footer class="card-foot">
         @if (hasDemo()) {
-          <a class="card-action" [routerLink]="['/signal', entry().id]" fragment="demo">▶ Live-Demo</a>
+          <a class="card-action" [routerLink]="['/signal', entry().id]" fragment="demo">▶ {{ tr('Live-Demo', 'Live demo') }}</a>
         }
-        <a class="card-action is-muted" [routerLink]="['/signal', entry().id]" fragment="api">Doku &amp; API</a>
-        @if (entry().demo.marble) { <span class="card-flag" title="Mit interaktivem Zeitstrahl">Zeitstrahl</span> }
+        <a class="card-action is-muted" [routerLink]="['/signal', entry().id]" fragment="api">{{ tr('Doku & API', 'Docs & API') }}</a>
+        @if (entry().demo.marble) { <span class="card-flag" [attr.title]="tr('Mit interaktivem Zeitstrahl', 'With interactive timeline')">{{ tr('Zeitstrahl', 'Timeline') }}</span> }
       </footer>
     </article>
   `,
@@ -37,6 +38,7 @@ import { DEMOS } from '../demos/registry';
 export class EntryCard {
   readonly prefs = inject(PrefsService);
   readonly entry = input.required<SignalEntry>();
+  readonly tr = tr;
   readonly cat = computed(() => categoryOf(this.entry().category));
   readonly source = computed(() => sourceLabel(this.entry()));
   readonly fav = computed(() => this.prefs.isFavorite(this.entry().id));

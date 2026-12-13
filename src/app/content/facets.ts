@@ -1,42 +1,51 @@
-import { Category, ConceptId, Facet, UseCaseId } from '../core/models';
+import { tr } from '../core/i18n';
+import { Category, CategoryId, ConceptId, Facet, UseCaseId } from '../core/models';
+
+/** Labels are getters, so every reader follows the current language. */
+function cat(id: CategoryId, glyph: string, label: [string, string], description: [string, string]): Category {
+  return { id, glyph, get label() { return tr(...label); }, get description() { return tr(...description); } };
+}
+function facet<T extends string>(id: T, de: string, en: string): Facet<T> {
+  return { id, get label() { return tr(de, en); } };
+}
 
 export const CATEGORIES: Category[] = [
-  { id: 'core', label: 'Grundlagen', glyph: 'ƒ', description: 'Die Signal-Primitive aus @angular/core: Zustand halten, ableiten und darauf reagieren.' },
-  { id: 'interop', label: 'RxJS & Async', glyph: '⇄', description: 'Brücken zwischen Signals, Observables, Promises und Ressourcen.' },
-  { id: 'timing', label: 'Zeit & Takt', glyph: '◷', description: 'Werte verzögern, drosseln oder in festen Intervallen erzeugen.' },
-  { id: 'transform', label: 'Transformation', glyph: '⟿', description: 'Werte beim Schreiben umwandeln, filtern, akkumulieren oder verschachteln.' },
-  { id: 'state', label: 'Zustand & Verlauf', glyph: '↺', description: 'Verlauf, Sequenzen und Methoden direkt am Signal.' },
-  { id: 'animation', label: 'Animation', glyph: '∿', description: 'Numerische Werte weich zum Ziel bewegen: Tween und Feder.' },
-  { id: 'browser', label: 'Browser & DOM', glyph: '▣', description: 'Events, Media Queries, Observer-APIs und Browserzustand als Signal.' },
-  { id: 'storage', label: 'Speicherung', glyph: '⛁', description: 'Signals, die ihren Wert in localStorage, sessionStorage oder einem eigenen Store halten.' },
-  { id: 'effects', label: 'Effekte & Debugging', glyph: '⚑', description: 'Kontrollierte Effekte, Inspektion und Iteration über Signal-Werte.' },
+  cat('core', 'ƒ', ['Grundlagen', 'Fundamentals'], ['Die Signal-Primitive aus @angular/core: Zustand halten, ableiten und darauf reagieren.', 'The signal primitives from @angular/core: hold state, derive from it and react to it.']),
+  cat('interop', '⇄', ['RxJS & Async', 'RxJS & Async'], ['Brücken zwischen Signals, Observables, Promises und Ressourcen.', 'Bridges between signals, observables, promises and resources.']),
+  cat('timing', '◷', ['Zeit & Takt', 'Time & Rate'], ['Werte verzögern, drosseln oder in festen Intervallen erzeugen.', 'Delay or throttle values, or produce them at fixed intervals.']),
+  cat('transform', '⟿', ['Transformation', 'Transformation'], ['Werte beim Schreiben umwandeln, filtern, akkumulieren oder verschachteln.', 'Transform, filter, accumulate or nest values as they are written.']),
+  cat('state', '↺', ['Zustand & Verlauf', 'State & History'], ['Verlauf, Sequenzen und Methoden direkt am Signal.', 'History, sequences and methods directly on the signal.']),
+  cat('animation', '∿', ['Animation', 'Animation'], ['Numerische Werte weich zum Ziel bewegen: Tween und Feder.', 'Move numeric values smoothly to a target: tween and spring.']),
+  cat('browser', '▣', ['Browser & DOM', 'Browser & DOM'], ['Events, Media Queries, Observer-APIs und Browserzustand als Signal.', 'Events, media queries, observer APIs and browser state as signals.']),
+  cat('storage', '⛁', ['Speicherung', 'Storage'], ['Signals, die ihren Wert in localStorage, sessionStorage oder einem eigenen Store halten.', 'Signals that keep their value in localStorage, sessionStorage or a custom store.']),
+  cat('effects', '⚑', ['Effekte & Debugging', 'Effects & Debugging'], ['Kontrollierte Effekte, Inspektion und Iteration über Signal-Werte.', 'Controlled effects, inspection and iteration over signal values.']),
 ];
 
 export const USE_CASES: Facet<UseCaseId>[] = [
-  { id: 'derived-state', label: 'Abgeleiteter Zustand' },
-  { id: 'user-input', label: 'Benutzereingaben' },
-  { id: 'rate-limiting', label: 'Rate-Limiting' },
-  { id: 'scheduling', label: 'Zeitsteuerung' },
-  { id: 'async-data', label: 'Asynchrone Daten' },
-  { id: 'animation', label: 'Animation' },
-  { id: 'dom-observation', label: 'DOM beobachten' },
-  { id: 'persistence', label: 'Persistenz' },
-  { id: 'debugging', label: 'Debugging' },
-  { id: 'side-effects', label: 'Seiteneffekte' },
-  { id: 'undo-redo', label: 'Undo / Redo' },
+  facet('derived-state', 'Abgeleiteter Zustand', 'Derived state'),
+  facet('user-input', 'Benutzereingaben', 'User input'),
+  facet('rate-limiting', 'Rate-Limiting', 'Rate limiting'),
+  facet('scheduling', 'Zeitsteuerung', 'Scheduling'),
+  facet('async-data', 'Asynchrone Daten', 'Async data'),
+  facet('animation', 'Animation', 'Animation'),
+  facet('dom-observation', 'DOM beobachten', 'Observing the DOM'),
+  facet('persistence', 'Persistenz', 'Persistence'),
+  facet('debugging', 'Debugging', 'Debugging'),
+  facet('side-effects', 'Seiteneffekte', 'Side effects'),
+  facet('undo-redo', 'Undo / Redo', 'Undo / redo'),
 ];
 
 export const CONCEPTS: Facet<ConceptId>[] = [
-  { id: 'writable', label: 'Schreibbar' },
-  { id: 'readonly', label: 'Nur lesend' },
-  { id: 'derived', label: 'Abgeleitet' },
-  { id: 'transformed', label: 'Ein-/Ausgabe getrennt' },
-  { id: 'effect', label: 'Effekt' },
-  { id: 'time', label: 'Zeitbasiert' },
-  { id: 'async', label: 'Asynchron' },
-  { id: 'rxjs', label: 'RxJS' },
-  { id: 'dom', label: 'DOM' },
-  { id: 'injection-context', label: 'Injection Context' },
+  facet('writable', 'Schreibbar', 'Writable'),
+  facet('readonly', 'Nur lesend', 'Read-only'),
+  facet('derived', 'Abgeleitet', 'Derived'),
+  facet('transformed', 'Ein-/Ausgabe getrennt', 'Separate input/output'),
+  facet('effect', 'Effekt', 'Effect'),
+  facet('time', 'Zeitbasiert', 'Time-based'),
+  facet('async', 'Asynchron', 'Asynchronous'),
+  facet('rxjs', 'RxJS', 'RxJS'),
+  facet('dom', 'DOM', 'DOM'),
+  facet('injection-context', 'Injection Context', 'Injection context'),
 ];
 
 export const ANGULAR_VERSION = '22.3.3';

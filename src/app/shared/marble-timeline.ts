@@ -3,6 +3,7 @@ import {
 } from '@angular/core';
 import { formatValue, marbleLabel } from '../core/format';
 import { MarbleController, MarbleEvent, ScenarioStep } from './marble';
+import { lang, text, tr } from '../core/i18n';
 
 const SPEEDS = [0.25, 0.5, 1, 2];
 /** Width of the moving window in follow mode (ms). */
@@ -14,31 +15,31 @@ const WINDOW = 6000;
   template: `
     <section class="marble" aria-labelledby="marble-title">
       <div class="marble-head">
-      <h3 id="marble-title" class="marble-title">Zeitstrahl <span class="marble-badge" title="Signals halten immer nur den aktuellen Zustand. Der Zeitstrahl ergänzt, welche Änderungen in der Demo tatsächlich passiert sind.">Verlauf von Änderungen</span></h3>
-      <div class="marble-toolbar" role="toolbar" aria-label="Wiedergabe">
+      <h3 id="marble-title" class="marble-title">{{ tr('Zeitstrahl', 'Timeline') }} <span class="marble-badge" [attr.title]="tr('Signals halten immer nur den aktuellen Zustand. Der Zeitstrahl ergänzt, welche Änderungen in der Demo tatsächlich passiert sind.', 'Signals only ever hold the current state. The timeline adds which changes actually happened in the demo.')">{{ tr('Verlauf von Änderungen', 'History of changes') }}</span></h3>
+      <div class="marble-toolbar" role="toolbar" [attr.aria-label]="tr('Wiedergabe', 'Playback')">
         <button type="button" class="btn btn-sm" (click)="toggle()" [disabled]="running() || !steps().length"
                 [attr.aria-pressed]="playing()">
           {{ playing() ? '❚❚ Pause' : '▶ Play' }}
         </button>
-        <button type="button" class="btn btn-sm btn-ghost" (click)="stepBack()" [disabled]="running() || (current()?.t ?? -1) <= 0" aria-label="Schritt zurück">◀ Schritt</button>
-        <button type="button" class="btn btn-sm btn-ghost" (click)="stepForward()" [disabled]="running() || !steps().length || (currentIndex() >= steps().length - 1 && !showingAll())" aria-label="Schritt vor">Schritt ▶</button>
-        <button type="button" class="btn btn-sm btn-ghost" (click)="rewind()" [disabled]="running()">↺ Zurücksetzen</button>
+        <button type="button" class="btn btn-sm btn-ghost" (click)="stepBack()" [disabled]="running() || (current()?.t ?? -1) <= 0" [attr.aria-label]="tr('Schritt zurück', 'Step back')">◀ {{ tr('Schritt', 'Step') }}</button>
+        <button type="button" class="btn btn-sm btn-ghost" (click)="stepForward()" [disabled]="running() || !steps().length || (currentIndex() >= steps().length - 1 && !showingAll())" [attr.aria-label]="tr('Schritt vor', 'Step forward')">{{ tr('Schritt', 'Step') }} ▶</button>
+        <button type="button" class="btn btn-sm btn-ghost" (click)="rewind()" [disabled]="running()">↺ {{ tr('Zurücksetzen', 'Reset') }}</button>
         <label class="marble-speed">
-          <span>Tempo</span>
+          <span>{{ tr('Tempo', 'Speed') }}</span>
           <select (change)="speed.set(+$any($event.target).value)" [disabled]="running()">
             @for (s of speeds; track s) { <option [value]="s" [selected]="s === speed()">{{ s }}×</option> }
           </select>
         </label>
-        <div class="seg" role="group" aria-label="Ansicht des Zeitstrahls">
-          <button type="button" [attr.aria-pressed]="zoom() === 'follow'" (click)="zoom.set('follow')" title="Zeigt die letzten Sekunden und läuft mit der aktuellen Zeit mit">Folgen</button>
-          <button type="button" [attr.aria-pressed]="zoom() === 'all'" (click)="zoom.set('all')" title="Passt den ganzen Verlauf in die Breite ein">Alles</button>
+        <div class="seg" role="group" [attr.aria-label]="tr('Ansicht des Zeitstrahls', 'Timeline view')">
+          <button type="button" [attr.aria-pressed]="zoom() === 'follow'" (click)="zoom.set('follow')" [attr.title]="tr('Zeigt die letzten Sekunden und läuft mit der aktuellen Zeit mit', 'Shows the last seconds and moves along with the current time')">{{ tr('Folgen', 'Follow') }}</button>
+          <button type="button" [attr.aria-pressed]="zoom() === 'all'" (click)="zoom.set('all')" [attr.title]="tr('Passt den ganzen Verlauf in die Breite ein', 'Fits the whole history into the width')">{{ tr('Alles', 'All') }}</button>
         </div>
         <span class="marble-spacer"></span>
         <button type="button" class="btn btn-sm btn-ghost" (click)="clearRecording()" [disabled]="running()"
-                title="Aufzeichnung leeren und mit den aktuellen Werten neu beginnen">Leeren</button>
+                [attr.title]="tr('Aufzeichnung leeren und mit den aktuellen Werten neu beginnen', 'Clear the recording and start again from the current values')">{{ tr('Leeren', 'Clear') }}</button>
       </div>
       </div>
-      <p class="marble-hint">{{ ctrl().hint }}</p>
+      <p class="marble-hint">{{ text(ctrl().hint) }}</p>
 
       <div class="marble-scroll" [class.is-clipped]="clipped()">
         <div class="marble-canvas"><div class="marble-inner">
@@ -48,11 +49,11 @@ const WINDOW = 6000;
             }
           </div>
           @for (g of gaps(); track g.t) {
-            <span class="marble-gap" [style.left.%]="pos(g.t)" [attr.title]="'Pause von ' + (g.skipped / 1000).toFixed(1) + ' s ausgeblendet'"><span>⋯ {{ (g.skipped / 1000).toFixed(0) }} s</span></span>
+            <span class="marble-gap" [style.left.%]="pos(g.t)" [attr.title]="tr('Pause von ', 'Hidden pause of ') + (g.skipped / 1000).toFixed(1) + tr(' s ausgeblendet', ' s')"><span>⋯ {{ (g.skipped / 1000).toFixed(0) }} s</span></span>
           }
           @for (lane of ctrl().recorder.lanes; track lane.id) {
-            <div class="marble-lane" [class.is-output]="lane.kind === 'output'" [attr.aria-label]="lane.label">
-              <span class="marble-lane-label">{{ lane.kind === 'output' ? 'Ausgabe' : 'Eingabe' }} · {{ lane.label }}</span>
+            <div class="marble-lane" [class.is-output]="lane.kind === 'output'" [attr.aria-label]="text(lane.label)">
+              <span class="marble-lane-label">{{ lane.kind === 'output' ? tr('Ausgabe', 'Output') : tr('Eingabe', 'Input') }} · {{ text(lane.label) }}</span>
               <div class="marble-track">
                 @for (ev of laneEvents(lane.id); track $index) {
                   <span class="marble-dot"
@@ -73,55 +74,55 @@ const WINDOW = 6000;
 
       <div class="marble-status" aria-live="polite">
         @if (running()) {
-          <strong>Szenario läuft in Echtzeit …</strong> Die Werte entstehen gerade durch die echten Signals.
+          <strong>{{ tr('Szenario läuft in Echtzeit …', 'Scenario running in real time …') }}</strong> {{ tr('Die Werte entstehen gerade durch die echten Signals.', 'The values are being produced by the real signals right now.') }}
         } @else if (showingAll() && steps().length > 1) {
-          <span><strong>{{ steps().length }} Änderungen aufgezeichnet.</strong> ▶ Play spielt den Verlauf ab, „Schritt ▶“ geht Änderung für Änderung durch.</span>
+          <span><strong>{{ steps().length }} {{ tr('Änderungen aufgezeichnet.', 'changes recorded.') }}</strong> {{ tr('▶ Play spielt den Verlauf ab, „Schritt ▶“ geht Änderung für Änderung durch.', '▶ Play replays the history, “Step ▶” walks through it change by change.') }}</span>
         } @else if (current(); as ev) {
-          <span class="marble-step">Schritt {{ currentIndex() + 1 }} / {{ steps().length }} · {{ ev.t }} ms</span>
+          <span class="marble-step">{{ tr('Schritt', 'Step') }} {{ currentIndex() + 1 }} / {{ steps().length }} · {{ ev.t }} ms</span>
           <span><strong>{{ laneLabel(ev.lane) }}</strong> → <code>{{ fmt(ev.value) }}</code></span>
-          @if (ev.note) { <span class="marble-note">{{ ev.note }}</span> }
+          @if (ev.note) { <span class="marble-note">{{ text(ev.note) }}</span> }
         } @else {
-          <span>Drücke ▶ Play oder „Schritt ▶“, um den aufgezeichneten Verlauf anzusehen. Interaktionen in der Demo werden automatisch aufgezeichnet.</span>
+          <span>{{ tr('Drücke ▶ Play oder „Schritt ▶“, um den aufgezeichneten Verlauf anzusehen. Interaktionen in der Demo werden automatisch aufgezeichnet.', 'Press ▶ Play or “Step ▶” to view the recorded history. Interactions in the demo are recorded automatically.') }}</span>
         }
       </div>
 
       <details class="marble-editor">
-        <summary>Szenario bearbeiten &amp; neu berechnen</summary>
-        <p class="marble-hint">Ändere Zeitpunkte oder Werte. „Ausführen“ spielt die Eingaben in Echtzeit gegen die echten Signals ab und zeichnet die tatsächliche Ausgabe neu auf.</p>
+        <summary>{{ tr('Szenario bearbeiten & neu berechnen', 'Edit scenario & recompute') }}</summary>
+        <p class="marble-hint">{{ tr('Ändere Zeitpunkte oder Werte. „Ausführen“ spielt die Eingaben in Echtzeit gegen die echten Signals ab und zeichnet die tatsächliche Ausgabe neu auf.', 'Change times or values. “Run” plays the inputs in real time against the real signals and records the actual output again.') }}</p>
         <table class="marble-table">
-          <thead><tr><th scope="col">Zeit (ms)</th><th scope="col">Spur</th><th scope="col">Wert</th><th scope="col"><span class="sr-only">Aktion</span></th></tr></thead>
+          <thead><tr><th scope="col">{{ tr('Zeit (ms)', 'Time (ms)') }}</th><th scope="col">{{ tr('Spur', 'Lane') }}</th><th scope="col">{{ tr('Wert', 'Value') }}</th><th scope="col"><span class="sr-only">{{ tr('Aktion', 'Action') }}</span></th></tr></thead>
           <tbody>
             @for (step of ctrl().scenario(); track $index; let i = $index) {
               <tr>
-                <td><input type="number" min="0" step="50" [value]="step.t" (change)="patch(i, { t: +$any($event.target).value })" [attr.aria-label]="'Zeit von Schritt ' + (i + 1)"></td>
+                <td><input type="number" min="0" step="50" [value]="step.t" (change)="patch(i, { t: +$any($event.target).value })" [attr.aria-label]="tr('Zeit von Schritt ', 'Time of step ') + (i + 1)"></td>
                 <td>
-                  <select (change)="patch(i, { lane: $any($event.target).value })" [attr.aria-label]="'Spur von Schritt ' + (i + 1)">
-                    @for (lane of inputLanes(); track lane.id) { <option [value]="lane.id" [selected]="lane.id === step.lane">{{ lane.label }}</option> }
+                  <select (change)="patch(i, { lane: $any($event.target).value })" [attr.aria-label]="tr('Spur von Schritt ', 'Lane of step ') + (i + 1)">
+                    @for (lane of inputLanes(); track lane.id) { <option [value]="lane.id" [selected]="lane.id === step.lane">{{ text(lane.label) }}</option> }
                   </select>
                 </td>
                 <td>
                   @if (optionsFor(step.lane); as opts) {
-                    <select (change)="patch(i, { value: $any($event.target).value })" [attr.aria-label]="'Wert von Schritt ' + (i + 1)">
+                    <select (change)="patch(i, { value: $any($event.target).value })" [attr.aria-label]="tr('Wert von Schritt ', 'Value of step ') + (i + 1)">
                       @for (o of opts; track o) { <option [value]="o" [selected]="o === step.value">{{ o }}</option> }
                     </select>
                   } @else {
-                    <input [value]="step.value" (change)="patch(i, { value: $any($event.target).value })" [attr.aria-label]="'Wert von Schritt ' + (i + 1)">
+                    <input [value]="step.value" (change)="patch(i, { value: $any($event.target).value })" [attr.aria-label]="tr('Wert von Schritt ', 'Value of step ') + (i + 1)">
                   }
                 </td>
-                <td><button type="button" class="link-btn" (click)="removeStep(i)" [attr.aria-label]="'Schritt ' + (i + 1) + ' entfernen'">✕</button></td>
+                <td><button type="button" class="link-btn" (click)="removeStep(i)" [attr.aria-label]="tr('Schritt ' + (i + 1) + ' entfernen', 'Remove step ' + (i + 1))">✕</button></td>
               </tr>
             }
           </tbody>
         </table>
         <div class="marble-editor-actions">
-          <button type="button" class="btn btn-sm btn-ghost" (click)="addStep()">+ Schritt</button>
-          <button type="button" class="btn btn-sm" (click)="runScenario()" [disabled]="running()">Ausführen &amp; aufzeichnen</button>
+          <button type="button" class="btn btn-sm btn-ghost" (click)="addStep()">+ {{ tr('Schritt', 'Step') }}</button>
+          <button type="button" class="btn btn-sm" (click)="runScenario()" [disabled]="running()">{{ tr('Ausführen & aufzeichnen', 'Run & record') }}</button>
         </div>
       </details>
 
-      <ol class="sr-only" aria-label="Alle Änderungen als Text">
+      <ol class="sr-only" [attr.aria-label]="tr('Alle Änderungen als Text', 'All changes as text')">
         @for (ev of steps(); track $index) {
-          <li>{{ ev.t }} Millisekunden: {{ laneLabel(ev.lane) }} wird {{ fmt(ev.value) }}.{{ ev.note ? ' ' + ev.note : '' }}</li>
+          <li>{{ ev.t }} {{ tr('Millisekunden', 'milliseconds') }}: {{ laneLabel(ev.lane) }} {{ tr('wird', 'becomes') }} {{ fmt(ev.value) }}.{{ ev.note ? ' ' + text(ev.note) : '' }}</li>
         }
       </ol>
     </section>
@@ -132,6 +133,8 @@ export class MarbleTimeline {
   readonly speeds = SPEEDS;
   readonly fmt = (v: unknown) => formatValue(v);
   readonly label = marbleLabel;
+  readonly tr = tr;
+  readonly text = text;
 
   /** Playback position in timeline milliseconds. Infinity = show everything. */
   readonly time = signal(Number.POSITIVE_INFINITY);
@@ -208,7 +211,8 @@ export class MarbleTimeline {
   }
 
   laneLabel(id: string) {
-    return this.ctrl().recorder.lanes.find(l => l.id === id)?.label ?? id;
+    const l = this.ctrl().recorder.lanes.find(l => l.id === id)?.label;
+    return l ? text(l) : id;
   }
 
   optionsFor(id: string) {
@@ -226,7 +230,7 @@ export class MarbleTimeline {
   }
 
   tickLabel(t: number) {
-    return t < 1000 ? `${t} ms` : `${(t / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} s`;
+    return t < 1000 ? `${t} ms` : `${(t / 1000).toLocaleString(lang() === 'en' ? 'en-US' : 'de-DE', { maximumFractionDigits: 1 })} s`;
   }
 
   toggle() {
