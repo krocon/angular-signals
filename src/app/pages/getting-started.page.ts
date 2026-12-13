@@ -8,11 +8,11 @@ import { CodeBlock } from '../shared/code-block';
   imports: [RouterLink, CodeBlock],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="container page prose-page">
-      <nav class="breadcrumbs" aria-label="Brotkrumen"><a routerLink="/">Start</a><span aria-hidden="true">/</span><span aria-current="page">Getting Started</span></nav>
-      <header class="page-head">
-        <h1 class="page-title">Getting Started</h1>
-        <p class="page-lead">In drei Schritten von null zu den ersten Signals – mit den Angular-Bordmitteln und der Bibliothek <code>&#64;ddtmm/angular-signal-generators</code>.</p>
+    <div class="page prose-page">
+      <header class="docs-hero">
+        <p class="docs-breadcrumb">Einstieg</p>
+        <h1 class="docs-title">Getting Started</h1>
+        <p class="docs-lead">In drei Schritten von null zu den ersten Signals – mit den Angular-Bordmitteln und der Bibliothek <code>&#64;ddtmm/angular-signal-generators</code>.</p>
       </header>
 
       <ol class="steps">

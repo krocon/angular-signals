@@ -1,11 +1,11 @@
 import { NgComponentOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy, Component, Type, computed, effect, inject, input, signal, untracked,
+  ChangeDetectionStrategy, Component, DestroyRef, Type, afterNextRender, computed, effect, inject, input, signal, untracked,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { ENTRIES } from '../content';
-import { categoryOf, conceptLabel, entryById, sourceLabel, useCaseLabel } from '../core/catalog';
+import { categoryOf, conceptLabel, entryById, useCaseLabel } from '../core/catalog';
 import { PrefsService } from '../core/prefs.service';
 import { DEMOS } from '../demos/registry';
 import { CodeBlock } from '../shared/code-block';
@@ -19,32 +19,32 @@ import { NotFoundPage } from './not-found.page';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (entry(); as e) {
-      <div class="container page detail">
+      <div class="page detail">
         <div class="detail-layout">
           <article class="detail-main">
-            <nav class="breadcrumbs" aria-label="Brotkrumen">
-              <a routerLink="/">Start</a><span aria-hidden="true">/</span>
-              <a routerLink="/katalog">Katalog</a><span aria-hidden="true">/</span>
-              <a routerLink="/katalog" [queryParams]="{ cat: e.category }">{{ cat()!.label }}</a><span aria-hidden="true">/</span>
-              <span aria-current="page">{{ e.name }}</span>
-            </nav>
-
-            <header class="detail-head">
-              <div class="detail-title-row">
-                <h1 class="page-title mono">{{ e.name }}</h1>
-                <span class="tag tag-source" [attr.data-source]="e.source">{{ source() }}</span>
-                <p class="page-lead" [innerHTML]="e.summary | md"></p>
-              </div>
-              <div class="detail-actions">
-                <code class="import-line">import {{ '{' }} {{ e.name }} {{ '}' }} from '{{ e.importPath }}';</code>
-                <button type="button" class="btn btn-sm btn-ghost" (click)="prefs.toggleFavorite(e.id)" [attr.aria-pressed]="fav()">{{ fav() ? '★ Favorit' : '☆ Merken' }}</button>
-                <button type="button" class="btn btn-sm btn-ghost" (click)="share()">{{ shared() ? '✓ Link kopiert' : '🔗 Link teilen' }}</button>
-                <ul class="tag-list" aria-label="Einordnung">
-                  @for (u of e.useCases; track u) { <li><a class="tag tag-link" routerLink="/katalog" [queryParams]="{ use: u }">{{ useCase(u) }}</a></li> }
-                  @for (c of e.concepts; track c) { <li><a class="tag tag-link is-concept" routerLink="/katalog" [queryParams]="{ concept: c }">{{ concept(c) }}</a></li> }
-                </ul>
+            <header class="docs-hero">
+              <nav class="docs-breadcrumb" aria-label="Brotkrumen">
+                <a routerLink="/katalog" [queryParams]="{ cat: e.category }">{{ cat()!.label }}</a>
+              </nav>
+              <h1 class="docs-title">{{ e.name }}</h1>
+              <p class="docs-lead" [innerHTML]="e.summary | md"></p>
+              <div class="hero-actions">
+                <button type="button" class="hero-icon" [class.is-on]="fav()" (click)="prefs.toggleFavorite(e.id)" [attr.aria-pressed]="fav()"
+                        [attr.aria-label]="fav() ? 'Aus Favoriten entfernen' : 'Merken'" [title]="fav() ? 'Gemerkt' : 'Merken'">
+                  <svg viewBox="0 0 24 24" width="18" height="18" [attr.fill]="fav() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>
+                </button>
+                <button type="button" class="hero-icon" [class.is-on]="shared()" (click)="share()" aria-label="Link zu dieser Seite kopieren" [title]="shared() ? 'Link kopiert' : 'Link teilen'">
+                  @if (shared()) {
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                  } @else {
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
+                  }
+                </button>
+                <span class="sr-only" aria-live="polite">{{ shared() ? 'Link kopiert' : '' }}</span>
               </div>
             </header>
+            <app-code-block class="import-block" [code]="importLine()" lang="ts" label="Import" />
+
             <section id="demo" class="demo-shell" aria-label="Interaktives Beispiel">
               <div class="demo-tabs" role="tablist" aria-label="Ansicht">
                 <button type="button" role="tab" id="tab-demo" aria-controls="panel-demo" [attr.aria-selected]="view() === 'demo'"
@@ -132,7 +132,7 @@ import { NotFoundPage } from './not-found.page';
                 <h2>Vergleich</h2>
                 <div class="compare-grid">
                   @for (c of e.comparison; track $index) {
-                    <div class="compare-card">
+                    <div class="compare-card" [id]="'vergleich-' + $index">
                       <span class="compare-kind">{{ c.kind === 'rxjs' ? 'RxJS-Muster' : 'Angular-Bordmittel' }}</span>
                       <h3>{{ c.title }}</h3>
                       <p [innerHTML]="c.text | md"></p>
@@ -150,6 +150,15 @@ import { NotFoundPage } from './not-found.page';
                 <dt>Geprüft mit</dt><dd><code>{{ e.compatibility.verifiedWith }}</code></dd>
                 <dt>Angabe</dt><dd [innerHTML]="e.compatibility.statement | md"></dd>
                 <dt>Quelle</dt><dd>{{ e.compatibility.source }}</dd>
+                <dt>Einordnung</dt>
+                <dd>
+                  <ul class="tag-list" aria-label="Einordnung">
+                    @for (u of e.useCases; track u) { <li><a class="tag tag-link" routerLink="/katalog" [queryParams]="{ use: u }">{{ useCase(u) }}</a></li> }
+                    @for (c of e.concepts; track c) { <li><a class="tag tag-link is-concept" routerLink="/katalog" [queryParams]="{ concept: c }">{{ concept(c) }}</a></li> }
+                  </ul>
+                </dd>
+                <dt>Tags</dt>
+                <dd><ul class="tag-list" aria-label="Tags">@for (t of e.tags; track t) { <li><a class="tag tag-link" routerLink="/katalog" [queryParams]="{ q: t }">{{ t }}</a></li> }</ul></dd>
               </dl>
             </section>
 
@@ -171,19 +180,20 @@ import { NotFoundPage } from './not-found.page';
             </nav>
           </article>
 
-          <aside class="detail-aside" aria-label="Auf dieser Seite">
-            <div class="toc">
-              <p class="toc-title">Auf dieser Seite</p>
-              <ul>
-                @for (s of toc(); track s.id) { <li><a [routerLink]="[]" [fragment]="s.id" queryParamsHandling="preserve">{{ s.label }}</a></li> }
-              </ul>
-              <p class="toc-title">{{ cat()!.label }}</p>
-              <ul>
-                @for (s of siblings(); track s.id) {
-                  <li><a [routerLink]="['/signal', s.id]" [class.is-active]="s.id === e.id" [attr.aria-current]="s.id === e.id ? 'page' : null"><code>{{ s.name }}</code></a></li>
-                }
-              </ul>
-            </div>
+          <aside class="toc-aside" aria-labelledby="toc-title">
+            <p id="toc-title" class="toc-title">Auf dieser Seite</p>
+            <ul class="toc">
+              @for (s of toc(); track s.id) {
+                <li [class.is-nested]="s.level === 2">
+                  <a [routerLink]="[]" [fragment]="s.id" queryParamsHandling="preserve" [class.is-active]="activeSection() === s.id"
+                     [attr.aria-current]="activeSection() === s.id ? 'location' : null">{{ s.label }}</a>
+                </li>
+              }
+            </ul>
+            <a class="toc-top" href="#" (click)="toTop($event)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+              Zurück nach oben
+            </a>
           </aside>
         </div>
       </div>
@@ -198,10 +208,10 @@ export class DetailPage {
   readonly id = input.required<string>();
   readonly entry = computed(() => entryById(this.id()));
   readonly cat = computed(() => (this.entry() ? categoryOf(this.entry()!.category) : undefined));
-  readonly source = computed(() => (this.entry() ? sourceLabel(this.entry()!) : ''));
+  readonly importLine = computed(() => (this.entry() ? `import { ${this.entry()!.name} } from '${this.entry()!.importPath}';` : ''));
+  readonly activeSection = signal('demo');
   readonly fav = computed(() => this.prefs.isFavorite(this.id()));
   readonly related = computed(() => (this.entry()?.related ?? []).map(entryById).filter(e => !!e));
-  readonly siblings = computed(() => ENTRIES.filter(e => e.category === this.entry()?.category));
   readonly index = computed(() => ENTRIES.findIndex(e => e.id === this.id()));
   readonly prev = computed(() => ENTRIES[this.index() - 1]);
   readonly next = computed(() => ENTRIES[this.index() + 1]);
@@ -211,22 +221,58 @@ export class DetailPage {
   readonly demo = signal<Type<unknown> | null>(null);
   readonly shared = signal(false);
 
-  readonly toc = computed(() => [
-    { id: 'demo', label: 'Live-Demo' },
-    { id: 'zweck', label: 'Zweck' },
-    { id: 'api', label: 'API-Signatur' },
-    { id: 'io', label: 'Eingabe & Ausgabe' },
-    { id: 'wann', label: 'Wann nützlich?' },
-    { id: 'aenderung', label: 'Bei Änderung' },
-    { id: 'stolperstellen', label: 'Stolperstellen' },
-    ...(this.entry()?.comparison?.length ? [{ id: 'vergleich', label: 'Vergleich' }] : []),
-    { id: 'kompatibilitaet', label: 'Kompatibilität' },
-    { id: 'verwandt', label: 'Verwandt' },
-  ]);
+  readonly toc = computed(() => {
+    const e = this.entry();
+    const items: { id: string; label: string; level: 1 | 2 }[] = [{ id: 'demo', label: 'Live-Demo', level: 1 }];
+    if (e?.demo.marble) items.push({ id: 'marble-title', label: 'Zeitstrahl', level: 2 });
+    items.push(
+      { id: 'zweck', label: 'Zweck & Verwendung', level: 1 },
+      { id: 'api', label: 'API-Signatur', level: 1 },
+      { id: 'io', label: 'Eingabe & Ausgabe', level: 1 },
+      { id: 'wann', label: 'Wann ist das nützlich?', level: 1 },
+      { id: 'aenderung', label: 'Was passiert bei einer Änderung?', level: 1 },
+      { id: 'stolperstellen', label: 'Häufige Stolperstellen', level: 1 },
+    );
+    if (e?.comparison?.length) {
+      items.push({ id: 'vergleich', label: 'Vergleich', level: 1 });
+      e.comparison.forEach((c, i) => items.push({ id: 'vergleich-' + i, label: c.title, level: 2 }));
+    }
+    items.push(
+      { id: 'kompatibilitaet', label: 'Kompatibilität', level: 1 },
+      { id: 'links', label: 'Weiterführend', level: 1 },
+      { id: 'verwandt', label: 'Verwandte Funktionen', level: 1 },
+    );
+    return items;
+  });
 
   readonly category = categoryOf;
 
   constructor() {
+    // scrollspy: the active entry is the last section whose top has passed the upper fifth of the viewport
+    let raf = 0;
+    const spy = () => {
+      raf = 0;
+      const line = Math.min(160, innerHeight * 0.2);
+      let current = this.toc()[0]?.id ?? '';
+      for (const item of this.toc()) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top - line <= 0) current = item.id;
+      }
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = this.toc().at(-1)?.id ?? current;
+      this.activeSection.set(current);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(spy); };
+    afterNextRender(() => {
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll, { passive: true });
+      spy();
+    });
+    inject(DestroyRef).onDestroy(() => {
+      removeEventListener('scroll', onScroll);
+      removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    });
+
     effect(() => {
       const e = this.entry();
       if (!e) return;
@@ -249,6 +295,12 @@ export class DetailPage {
     const nextView = this.view() === 'demo' ? 'code' : 'demo';
     this.view.set(nextView);
     document.getElementById('tab-' + nextView)?.focus();
+  }
+
+  toTop(ev: Event) {
+    ev.preventDefault();
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    document.getElementById('main')?.focus({ preventScroll: true });
   }
 
   async share() {

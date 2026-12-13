@@ -14,7 +14,7 @@ import { DEMOS } from '../demos/registry';
     <section class="hero">
       <div class="container">
         <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>{{ total }} Signals &amp; Utilities · {{ demoCount }} Live-Demos · {{ marbleCount }} Zeitstrahlen</p>
-        <h1 class="hero-title">Angular <span class="accent">Signals</span><br>verstehen, <span class="serif">ausprobieren</span> &amp; nachschlagen.</h1>
+        <h1 class="hero-title">Angular <span class="accent">Signals</span><br>verstehen, ausprobieren &amp; nachschlagen.</h1>
         <p class="hero-lead">Jede Funktion mit <strong>echter Live-Demo</strong>, Code zum Kopieren, Signal-Fluss und – wo Zeit eine Rolle spielt – einem <strong>interaktiven Zeitstrahl</strong>. Von <code>signal()</code> bis <code>debounceSignal()</code>.</p>
         <form class="hero-search" role="search" (submit)="submit($event)">
           <label for="hero-q" class="sr-only">Signals durchsuchen</label>

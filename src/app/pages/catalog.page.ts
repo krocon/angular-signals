@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, viewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { CATEGORIES, CONCEPTS, ENTRIES, USE_CASES } from '../content';
 import { filterEntries } from '../core/catalog';
 import { CategoryId, ConceptId, UseCaseId } from '../core/models';
@@ -8,14 +8,14 @@ import { EntryCard } from '../shared/entry-card';
 /** Catalog with search and facets. All filter state lives in the URL, so every view is shareable. */
 @Component({
   selector: 'app-catalog-page',
-  imports: [EntryCard, RouterLink],
+  imports: [EntryCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="container page">
-      <nav class="breadcrumbs" aria-label="Brotkrumen"><a routerLink="/">Start</a><span aria-hidden="true">/</span><span aria-current="page">Katalog</span></nav>
-      <header class="page-head">
-        <h1 class="page-title">Katalog</h1>
-        <p class="page-lead">Filtere nach Kategorie, Anwendungsfall und Konzept. Die Suche berücksichtigt Namen, Tags und Beschreibungen. Jede Ansicht lässt sich als Link teilen.</p>
+    <div class="page">
+      <header class="docs-hero">
+        <p class="docs-breadcrumb">Signals</p>
+        <h1 class="docs-title">Katalog</h1>
+        <p class="docs-lead">Filtere nach Kategorie, Anwendungsfall und Konzept. Die Suche berücksichtigt Namen, Tags und Beschreibungen. Jede Ansicht lässt sich als Link teilen.</p>
       </header>
 
       <div class="catalog-layout">
