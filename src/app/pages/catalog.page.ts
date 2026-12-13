@@ -18,6 +18,7 @@ import { EntryCard } from '../shared/entry-card';
         <p class="page-lead">Filtere nach Kategorie, Anwendungsfall und Konzept. Die Suche berücksichtigt Namen, Tags und Beschreibungen. Jede Ansicht lässt sich als Link teilen.</p>
       </header>
 
+      <div class="catalog-layout">
       <section class="filter-panel" aria-label="Filter">
         <div class="filter-search">
           <label for="cat-q" class="sr-only">Suche</label>
@@ -61,6 +62,7 @@ import { EntryCard } from '../shared/entry-card';
           <button type="button" class="btn" (click)="reset()">Filter zurücksetzen</button>
         </div>
       }
+      </div>
     </div>
   `,
 })

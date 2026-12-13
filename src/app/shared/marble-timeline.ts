@@ -5,6 +5,8 @@ import { formatValue, marbleLabel } from '../core/format';
 import { MarbleController, MarbleEvent, ScenarioStep } from './marble';
 
 const SPEEDS = [0.25, 0.5, 1, 2];
+/** Width of the moving window in follow mode (ms). */
+const WINDOW = 6000;
 
 @Component({
   selector: 'app-marble-timeline',
@@ -35,18 +37,25 @@ const SPEEDS = [0.25, 0.5, 1, 2];
             @for (s of speeds; track s) { <option [value]="s" [selected]="s === speed()">{{ s }}×</option> }
           </select>
         </label>
+        <div class="seg" role="group" aria-label="Ansicht des Zeitstrahls">
+          <button type="button" [attr.aria-pressed]="zoom() === 'follow'" (click)="zoom.set('follow')" title="Zeigt die letzten Sekunden und läuft mit der aktuellen Zeit mit">Folgen</button>
+          <button type="button" [attr.aria-pressed]="zoom() === 'all'" (click)="zoom.set('all')" title="Passt den ganzen Verlauf in die Breite ein">Alles</button>
+        </div>
         <span class="marble-spacer"></span>
         <button type="button" class="btn btn-sm btn-ghost" (click)="clearRecording()" [disabled]="running()"
                 title="Aufzeichnung leeren und mit den aktuellen Werten neu beginnen">Aufzeichnung leeren</button>
       </div>
 
-      <div class="marble-scroll" tabindex="0" aria-label="Zeitstrahl, horizontal scrollbar">
-        <div class="marble-canvas" [style.min-inline-size.px]="canvasWidth()"><div class="marble-inner">
+      <div class="marble-scroll" [class.is-clipped]="clipped()">
+        <div class="marble-canvas"><div class="marble-inner">
           <div class="marble-axis" aria-hidden="true">
             @for (tick of ticks(); track tick) {
-              <span class="marble-tick" [style.left.%]="pos(tick)">{{ tick }} ms</span>
+              <span class="marble-tick" [style.left.%]="pos(tick)">{{ tickLabel(tick) }}</span>
             }
           </div>
+          @for (g of gaps(); track g.t) {
+            <span class="marble-gap" [style.left.%]="pos(g.t)" [attr.title]="'Pause von ' + (g.skipped / 1000).toFixed(1) + ' s ausgeblendet'"><span>⋯ {{ (g.skipped / 1000).toFixed(0) }} s</span></span>
+          }
           @for (lane of ctrl().recorder.lanes; track lane.id) {
             <div class="marble-lane" [class.is-output]="lane.kind === 'output'" [attr.aria-label]="lane.label">
               <span class="marble-lane-label">{{ lane.kind === 'output' ? 'Ausgabe' : 'Eingabe' }} · {{ lane.label }}</span>
@@ -54,6 +63,7 @@ const SPEEDS = [0.25, 0.5, 1, 2];
                 @for (ev of laneEvents(lane.id); track $index) {
                   <span class="marble-dot"
                         [class.is-visible]="ev.t <= time()"
+                        [class.is-out]="isOut(ev.t)"
                         [class.is-current]="ev === current()"
                         [class.is-source]="sources().has(ev)"
                         [class.is-initial]="ev.initial"
@@ -138,9 +148,25 @@ export class MarbleTimeline {
   readonly showingAll = computed(() => this.time() === Number.POSITIVE_INFINITY);
 
   readonly steps = computed(() => [...this.ctrl().recorder.events()].sort((a, b) => a.t - b.t));
-  readonly duration = computed(() => Math.max(1000, ...this.steps().map(e => e.t)) * 1.06);
-  readonly clampedTime = computed(() => Math.min(this.time(), this.duration()));
-  readonly canvasWidth = computed(() => Math.min(6000, Math.max(560, this.duration() / 4)));
+  /** 'follow' shows a moving window around the current time, 'all' fits the whole history. */
+  readonly zoom = signal<'follow' | 'all'>('follow');
+  readonly first = computed(() => this.steps()[0]?.t ?? 0);
+  readonly last = computed(() => this.steps().at(-1)?.t ?? 0);
+  /** The moment the view centres on: latest change in live view, otherwise the playhead. */
+  readonly head = computed(() => Math.min(Math.max(this.time(), this.first()), this.last()));
+  /** Visible time range [start, end] – the timeline always fits the width, it never scrolls. */
+  readonly view = computed(() => {
+    const first = this.first();
+    const span = this.last() - first;
+    if (this.zoom() === 'all' || span <= WINDOW * 0.85) {
+      return { start: first, end: first + Math.max(1000, span) * 1.08 };
+    }
+    const start = Math.max(first, this.head() - WINDOW * 0.85);
+    return { start, end: start + WINDOW };
+  });
+  readonly clipped = computed(() => this.view().start > this.first());
+  readonly clampedTime = computed(() => Math.min(Math.max(this.time(), this.view().start), this.view().end));
+  readonly gaps = computed(() => this.ctrl().recorder.gaps().filter(g => !this.isOut(g.t)));
   readonly inputLanes = computed(() => this.ctrl().recorder.lanes.filter(l => l.kind === 'input'));
 
   readonly currentIndex = computed(() => {
@@ -165,10 +191,11 @@ export class MarbleTimeline {
   });
 
   readonly ticks = computed(() => {
-    const d = this.duration();
-    const step = d > 8000 ? 2000 : d > 4000 ? 1000 : 500;
+    const { start, end } = this.view();
+    const d = end - start;
+    const step = d > 30000 ? 5000 : d > 12000 ? 2000 : d > 4000 ? 1000 : 500;
     const out: number[] = [];
-    for (let t = 0; t <= d; t += step) out.push(t);
+    for (let t = Math.ceil(start / step) * step; t <= end; t += step) out.push(t);
     return out;
   });
 
@@ -195,12 +222,22 @@ export class MarbleTimeline {
   }
 
   pos(t: number) {
-    return (t / this.duration()) * 100;
+    const { start, end } = this.view();
+    return ((t - start) / (end - start)) * 100;
+  }
+
+  isOut(t: number) {
+    const p = this.pos(t);
+    return p < -1 || p > 101;
+  }
+
+  tickLabel(t: number) {
+    return t < 1000 ? `${t} ms` : `${(t / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} s`;
   }
 
   toggle() {
     if (this.playing()) return this.pause();
-    if (this.currentIndex() >= this.steps().length - 1) this.time.set(-1);
+    if (this.currentIndex() >= this.steps().length - 1) this.time.set(this.first() - 1);
     this.playing.set(true);
     let last = performance.now();
     const loop = (now: number) => {
@@ -241,7 +278,7 @@ export class MarbleTimeline {
 
   rewind() {
     this.pause();
-    this.time.set(-1);
+    this.time.set(this.first() - 1);
   }
 
   clearRecording() {
