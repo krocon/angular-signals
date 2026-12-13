@@ -17,7 +17,7 @@ export function formatValue(v: unknown, max = 60): string {
 
 /** Very short label for marbles. */
 export function marbleLabel(v: unknown): string {
-  if (typeof v === 'string') return v.length > 4 ? v.slice(-4) : v || '∅';
+  if (typeof v === 'string') return v.length > 7 ? '…' + v.slice(-6) : v || '∅';
   if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(1);
   if (typeof v === 'boolean') return v ? '✓' : '✗';
   return formatValue(v, 4);

@@ -20,32 +20,31 @@ import { NotFoundPage } from './not-found.page';
   template: `
     @if (entry(); as e) {
       <div class="container page detail">
-        <nav class="breadcrumbs" aria-label="Brotkrumen">
-          <a routerLink="/">Start</a><span aria-hidden="true">/</span>
-          <a routerLink="/katalog">Katalog</a><span aria-hidden="true">/</span>
-          <a routerLink="/katalog" [queryParams]="{ cat: e.category }">{{ cat()!.label }}</a><span aria-hidden="true">/</span>
-          <span aria-current="page">{{ e.name }}</span>
-        </nav>
-
-        <header class="detail-head">
-          <div class="detail-title-row">
-            <h1 class="page-title mono">{{ e.name }}</h1>
-            <span class="tag tag-source" [attr.data-source]="e.source">{{ source() }}</span>
-            <p class="page-lead" [innerHTML]="e.summary | md"></p>
-          </div>
-          <div class="detail-actions">
-            <code class="import-line">import {{ '{' }} {{ e.name }} {{ '}' }} from '{{ e.importPath }}';</code>
-            <button type="button" class="btn btn-sm btn-ghost" (click)="prefs.toggleFavorite(e.id)" [attr.aria-pressed]="fav()">{{ fav() ? '★ Favorit' : '☆ Merken' }}</button>
-            <button type="button" class="btn btn-sm btn-ghost" (click)="share()">{{ shared() ? '✓ Link kopiert' : '🔗 Link teilen' }}</button>
-            <ul class="tag-list" aria-label="Einordnung">
-              @for (u of e.useCases; track u) { <li><a class="tag tag-link" routerLink="/katalog" [queryParams]="{ use: u }">{{ useCase(u) }}</a></li> }
-              @for (c of e.concepts; track c) { <li><a class="tag tag-link is-concept" routerLink="/katalog" [queryParams]="{ concept: c }">{{ concept(c) }}</a></li> }
-            </ul>
-          </div>
-        </header>
-
         <div class="detail-layout">
           <article class="detail-main">
+            <nav class="breadcrumbs" aria-label="Brotkrumen">
+              <a routerLink="/">Start</a><span aria-hidden="true">/</span>
+              <a routerLink="/katalog">Katalog</a><span aria-hidden="true">/</span>
+              <a routerLink="/katalog" [queryParams]="{ cat: e.category }">{{ cat()!.label }}</a><span aria-hidden="true">/</span>
+              <span aria-current="page">{{ e.name }}</span>
+            </nav>
+
+            <header class="detail-head">
+              <div class="detail-title-row">
+                <h1 class="page-title mono">{{ e.name }}</h1>
+                <span class="tag tag-source" [attr.data-source]="e.source">{{ source() }}</span>
+                <p class="page-lead" [innerHTML]="e.summary | md"></p>
+              </div>
+              <div class="detail-actions">
+                <code class="import-line">import {{ '{' }} {{ e.name }} {{ '}' }} from '{{ e.importPath }}';</code>
+                <button type="button" class="btn btn-sm btn-ghost" (click)="prefs.toggleFavorite(e.id)" [attr.aria-pressed]="fav()">{{ fav() ? '★ Favorit' : '☆ Merken' }}</button>
+                <button type="button" class="btn btn-sm btn-ghost" (click)="share()">{{ shared() ? '✓ Link kopiert' : '🔗 Link teilen' }}</button>
+                <ul class="tag-list" aria-label="Einordnung">
+                  @for (u of e.useCases; track u) { <li><a class="tag tag-link" routerLink="/katalog" [queryParams]="{ use: u }">{{ useCase(u) }}</a></li> }
+                  @for (c of e.concepts; track c) { <li><a class="tag tag-link is-concept" routerLink="/katalog" [queryParams]="{ concept: c }">{{ concept(c) }}</a></li> }
+                </ul>
+              </div>
+            </header>
             <section id="demo" class="demo-shell" aria-label="Interaktives Beispiel">
               <div class="demo-tabs" role="tablist" aria-label="Ansicht">
                 <button type="button" role="tab" id="tab-demo" aria-controls="panel-demo" [attr.aria-selected]="view() === 'demo'"

@@ -13,13 +13,8 @@ const WINDOW = 6000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="marble" aria-labelledby="marble-title">
-      <header class="marble-head">
-        <div>
-          <h3 id="marble-title" class="marble-title">Zeitstrahl <span class="marble-badge" title="Signals halten immer nur den aktuellen Zustand. Der Zeitstrahl ergänzt, welche Änderungen in der Demo tatsächlich passiert sind.">Verlauf von Änderungen</span></h3>
-          <p class="marble-hint">{{ ctrl().hint }}</p>
-        </div>
-      </header>
-
+      <div class="marble-head">
+      <h3 id="marble-title" class="marble-title">Zeitstrahl <span class="marble-badge" title="Signals halten immer nur den aktuellen Zustand. Der Zeitstrahl ergänzt, welche Änderungen in der Demo tatsächlich passiert sind.">Verlauf von Änderungen</span></h3>
       <div class="marble-toolbar" role="toolbar" aria-label="Wiedergabe">
         <button type="button" class="btn btn-sm" (click)="toggle()" [disabled]="running() || !steps().length"
                 [attr.aria-pressed]="playing()">
@@ -42,6 +37,8 @@ const WINDOW = 6000;
         <button type="button" class="btn btn-sm btn-ghost" (click)="clearRecording()" [disabled]="running()"
                 title="Aufzeichnung leeren und mit den aktuellen Werten neu beginnen">Leeren</button>
       </div>
+      </div>
+      <p class="marble-hint">{{ ctrl().hint }}</p>
 
       <div class="marble-scroll" [class.is-clipped]="clipped()">
         <div class="marble-canvas"><div class="marble-inner">
@@ -78,7 +75,7 @@ const WINDOW = 6000;
         @if (running()) {
           <strong>Szenario läuft in Echtzeit …</strong> Die Werte entstehen gerade durch die echten Signals.
         } @else if (showingAll() && steps().length > 1) {
-          <span><strong>{{ steps().length }} Änderungen aufgezeichnet.</strong> „Schritt ▶“ beginnt beim ersten Zeitpunkt, ▶ Play spielt den Verlauf ab.</span>
+          <span><strong>{{ steps().length }} Änderungen aufgezeichnet.</strong> ▶ Play spielt den Verlauf ab, „Schritt ▶“ geht Änderung für Änderung durch.</span>
         } @else if (current(); as ev) {
           <span class="marble-step">Schritt {{ currentIndex() + 1 }} / {{ steps().length }} · {{ ev.t }} ms</span>
           <span><strong>{{ laneLabel(ev.lane) }}</strong> → <code>{{ fmt(ev.value) }}</code></span>

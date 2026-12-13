@@ -19,39 +19,18 @@ export interface FlowNode {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <figure class="flow" [attr.aria-label]="'Signal-Fluss: ' + summary()">
-      <figcaption class="flow-title">Signal-Fluss <span class="flow-sub">live aus der Demo</span></figcaption>
-      <div class="flow-row">
-        <div class="flow-col">
-          @for (n of inputs(); track n.label) {
-            <div class="flow-node is-input" [class.is-hot]="hot().has(n.label)">
-              <span class="flow-kind">Eingabe</span>
-              <span class="flow-label">{{ n.label }}</span>
-              <output class="flow-value">{{ fmt(n.value()) }}</output>
-            </div>
-          }
-        </div>
-        <div class="flow-arrow" aria-hidden="true"><span></span></div>
-        <div class="flow-col">
-          @for (n of transforms(); track n.label) {
-            <div class="flow-node is-transform" [class.is-hot]="hot().has(n.label)">
-              <span class="flow-kind">Transformation</span>
-              <span class="flow-label">{{ n.label }}</span>
-              @if (n.caption) { <code class="flow-caption">{{ n.caption }}</code> }
-              <output class="flow-value">{{ fmt(n.value()) }}</output>
-            </div>
-          }
-        </div>
-        <div class="flow-arrow" aria-hidden="true"><span></span></div>
-        <div class="flow-col">
-          @for (n of outputs(); track n.label) {
-            <div class="flow-node is-output" [class.is-hot]="hot().has(n.label)">
-              <span class="flow-kind">Ausgabe</span>
-              <span class="flow-label">{{ n.label }}</span>
-              <output class="flow-value">{{ fmt(n.value()) }}</output>
-            </div>
-          }
-        </div>
+      <span class="wire is-in" [class.is-hot]="inHot()" aria-hidden="true"><i></i></span>
+      <div class="flow-signal">
+        @for (n of transforms(); track n.label) {
+          <div class="flow-node is-transform" [class.is-hot]="hot().has(n.label)">
+            <span class="flow-kind">Signal</span>
+            <span class="flow-label">{{ n.label }}</span>
+            @if (n.caption) { <code class="flow-caption">{{ n.caption }}</code> }
+            <output class="flow-value">{{ fmt(n.value()) }}</output>
+          </div>
+        }
       </div>
+      <span class="wire is-out" [class.is-hot]="outHot()" aria-hidden="true"><i></i></span>
     </figure>
   `,
 })
@@ -61,6 +40,8 @@ export class SignalFlow {
   readonly transforms = computed(() => this.nodes().filter(n => n.kind === 'transform'));
   readonly outputs = computed(() => this.nodes().filter(n => n.kind === 'output'));
   readonly hot = signal(new Set<string>());
+  readonly inHot = computed(() => this.inputs().some(n => this.hot().has(n.label)));
+  readonly outHot = computed(() => this.outputs().some(n => this.hot().has(n.label)));
   readonly fmt = formatValue;
 
   readonly summary = computed(() =>
@@ -82,6 +63,6 @@ export class SignalFlow {
 
   private flash(label: string) {
     untracked(() => this.hot.update(s => new Set(s).add(label)));
-    setTimeout(() => this.hot.update(s => { const c = new Set(s); c.delete(label); return c; }), 650);
+    setTimeout(() => this.hot.update(s => { const c = new Set(s); c.delete(label); return c; }), 900);
   }
 }

@@ -4,11 +4,10 @@ import { queryParamSignal } from '../core/url-state';
 import { MarbleController, MarbleRecorder, ScenarioStep } from '../shared/marble';
 import { MarbleTimeline } from '../shared/marble-timeline';
 import { SignalFlow } from '../shared/signal-flow';
-import { ValueHistory } from '../shared/value-history';
 
 @Component({
   selector: 'demo-debounce',
-  imports: [SignalFlow, MarbleTimeline, ValueHistory],
+  imports: [SignalFlow, MarbleTimeline],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="demo-grid">
@@ -28,7 +27,6 @@ import { ValueHistory } from '../shared/value-history';
           <div><span class="stat-label">query() – sofort</span><output class="stat stat-sm">{{ query() || '∅' }}</output></div>
           <div><span class="stat-label">debounced() – nach Pause</span><output class="stat stat-sm is-accent">{{ debounced() || '∅' }}</output></div>
         </div>
-        <app-value-history label="debounced" [value]="debounced" />
       </div>
     </div>
     <app-signal-flow [nodes]="flow" />
