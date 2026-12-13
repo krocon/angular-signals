@@ -31,17 +31,17 @@ import { NotFoundPage } from './not-found.page';
           <div class="detail-title-row">
             <h1 class="page-title mono">{{ e.name }}</h1>
             <span class="tag tag-source" [attr.data-source]="e.source">{{ source() }}</span>
+            <p class="page-lead" [innerHTML]="e.summary | md"></p>
           </div>
-          <p class="page-lead" [innerHTML]="e.summary | md"></p>
           <div class="detail-actions">
             <code class="import-line">import {{ '{' }} {{ e.name }} {{ '}' }} from '{{ e.importPath }}';</code>
             <button type="button" class="btn btn-sm btn-ghost" (click)="prefs.toggleFavorite(e.id)" [attr.aria-pressed]="fav()">{{ fav() ? '★ Favorit' : '☆ Merken' }}</button>
             <button type="button" class="btn btn-sm btn-ghost" (click)="share()">{{ shared() ? '✓ Link kopiert' : '🔗 Link teilen' }}</button>
+            <ul class="tag-list" aria-label="Einordnung">
+              @for (u of e.useCases; track u) { <li><a class="tag tag-link" routerLink="/katalog" [queryParams]="{ use: u }">{{ useCase(u) }}</a></li> }
+              @for (c of e.concepts; track c) { <li><a class="tag tag-link is-concept" routerLink="/katalog" [queryParams]="{ concept: c }">{{ concept(c) }}</a></li> }
+            </ul>
           </div>
-          <ul class="tag-list" aria-label="Einordnung">
-            @for (u of e.useCases; track u) { <li><a class="tag tag-link" routerLink="/katalog" [queryParams]="{ use: u }">{{ useCase(u) }}</a></li> }
-            @for (c of e.concepts; track c) { <li><a class="tag tag-link is-concept" routerLink="/katalog" [queryParams]="{ concept: c }">{{ concept(c) }}</a></li> }
-          </ul>
         </header>
 
         <div class="detail-layout">

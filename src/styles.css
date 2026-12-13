@@ -704,3 +704,63 @@
     html { font-size: 106.25%; }
   }
 }
+
+/* Compact detail page: header, demo and timeline fit on one screen; one surface colour, hairlines instead of fills. */
+@layer compact {
+  .page.detail { padding-block-start: 0.9rem; }
+  .detail .breadcrumbs { margin-block-end: 0.5rem; font-size: 0.8rem; }
+  .detail-head { gap: 0.55rem; margin-block-end: 1rem; }
+  .detail-title-row { align-items: baseline; gap: 0.4rem 0.9rem; }
+  .detail-head .page-title.mono { font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
+  .detail-title-row .page-lead { flex: 1 1 32ch; margin: 0; font-size: 1rem; max-inline-size: 80ch; }
+  .detail-actions { gap: 0.4rem 0.5rem; }
+  .detail-actions .tag-list { margin-inline-start: 0.4rem; }
+  .import-line { font-size: 0.78rem !important; padding: 0.3rem 0.7rem !important; }
+
+  .demo-shell { box-shadow: 0 0 0 1px var(--hairline); }
+  .demo-tabs { background: none; padding: 0.35rem 0.5rem; border-block-end: 1px solid var(--hairline); }
+  .demo-tabs [role='tab'] { padding-block: 0.3rem; }
+  .demo-tabs [role='tab'][aria-selected='true'] { background: var(--accent-soft); box-shadow: none; }
+  .demo-panel { padding: 0.9rem; gap: 0.75rem; }
+  .demo-panel > :not(app-code-block, p) { display: grid; gap: 0.75rem; min-inline-size: 0; align-content: start; }
+  .demo-grid { gap: 0.75rem; }
+  .demo-controls, .demo-output, .flow, .marble {
+    background: none; box-shadow: inset 0 0 0 1px var(--hairline); border-radius: var(--radius-md);
+    padding: 0.75rem 0.9rem; gap: 0.6rem;
+  }
+  .stat.stat-sm { font-size: clamp(1.1rem, 1.8vw, 1.4rem); }
+  .flow-title { margin-block-end: 0.5rem; }
+  .flow-node, .flow-node.is-transform { background: none; padding: 0.4rem 0.65rem; }
+  .flow-node.is-transform { box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+  .flow-col { gap: 0.4rem; }
+  .flow-caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flow-row { grid-template-columns: 1fr 2rem 1.1fr 2rem 1fr; }
+  .marble-title { font-size: 1rem; }
+  .marble-hint { font-size: 0.78rem; margin-block-start: 0.15rem; }
+  .marble-scroll { background: none; }
+  .marble-canvas { padding: 0.35rem 1.2rem 0.4rem; }
+  .marble-lane { padding-block: 0.25rem; }
+  .marble-status { background: none; padding: 0.1rem 0; min-block-size: 2.4rem; font-size: 0.84rem; }
+  .seg { background: none; }
+
+  /* Wide screens: controls, output and flow on the left, the timeline right next to them. */
+  @media (min-width: 1200px) {
+    .demo-panel > :has(> app-marble-timeline) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+    .demo-panel > :has(> app-marble-timeline) > .demo-grid { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+    .demo-panel > :has(> app-marble-timeline) > app-signal-flow { grid-column: 1; grid-row: 2; }
+    .demo-panel > :has(> app-marble-timeline) > app-marble-timeline { grid-column: 2; grid-row: 1 / span 2; }
+    /* Vertical, one-line flow in the narrow left column. */
+    .demo-panel > :has(> app-marble-timeline) .flow-row { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+    .demo-panel > :has(> app-marble-timeline) .flow-col { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+    .demo-panel > :has(> app-marble-timeline) .flow-node { grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; column-gap: 0.6rem; }
+    .demo-panel > :has(> app-marble-timeline) .flow-kind { font-size: 0.58rem; }
+    .demo-panel > :has(> app-marble-timeline) .flow-caption { display: none; }
+    .demo-panel > :has(> app-marble-timeline) .flow-value { text-align: end; }
+    .demo-panel > :has(> app-marble-timeline) .flow-arrow { inline-size: 2px; block-size: 0.9rem; justify-self: center; }
+    .demo-panel > :has(> app-marble-timeline) .flow-arrow::after { inset-inline-end: -5px; inset-block-start: auto; inset-block-end: -1px; border: 6px solid transparent; border-block-start: 8px solid color-mix(in oklab, var(--accent) 70%, transparent); border-block-end: 0; }
+  }
+}
+@layer compact {
+  .demo-tabs { flex-wrap: wrap; }
+  .demo-tabs [role='tab'], .demo-ext { white-space: nowrap; }
+}

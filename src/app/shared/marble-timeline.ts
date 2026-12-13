@@ -15,11 +15,8 @@ const WINDOW = 6000;
     <section class="marble" aria-labelledby="marble-title">
       <header class="marble-head">
         <div>
-          <h3 id="marble-title" class="marble-title">Zeitstrahl <span class="marble-badge">Verlauf von Änderungen</span></h3>
-          <p class="marble-hint">
-            Signals halten immer nur den <strong>aktuellen</strong> Zustand. Der Zeitstrahl ergänzt, welche Änderungen
-            in der Demo tatsächlich passiert sind. {{ ctrl().hint }}
-          </p>
+          <h3 id="marble-title" class="marble-title">Zeitstrahl <span class="marble-badge" title="Signals halten immer nur den aktuellen Zustand. Der Zeitstrahl ergänzt, welche Änderungen in der Demo tatsächlich passiert sind.">Verlauf von Änderungen</span></h3>
+          <p class="marble-hint">{{ ctrl().hint }}</p>
         </div>
       </header>
 
@@ -43,7 +40,7 @@ const WINDOW = 6000;
         </div>
         <span class="marble-spacer"></span>
         <button type="button" class="btn btn-sm btn-ghost" (click)="clearRecording()" [disabled]="running()"
-                title="Aufzeichnung leeren und mit den aktuellen Werten neu beginnen">Aufzeichnung leeren</button>
+                title="Aufzeichnung leeren und mit den aktuellen Werten neu beginnen">Leeren</button>
       </div>
 
       <div class="marble-scroll" [class.is-clipped]="clipped()">
