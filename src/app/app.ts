@@ -15,7 +15,8 @@ import { SearchPalette } from './layout/search-palette';
     <header class="site-header">
       <div class="header-inner">
         <a routerLink="/" class="brand" aria-label="Angular Signals – Startseite">
-          <span class="brand-mark" aria-hidden="true">( )</span>
+          <img class="brand-logo is-light" src="brand/logo-dark.svg" alt="" aria-hidden="true" width="32" height="36" />
+          <img class="brand-logo is-dark" src="brand/logo.svg" alt="" aria-hidden="true" width="32" height="36" />
           <span class="brand-text"><strong>Angular Signals</strong><small>Live-Labor &amp; Referenz</small></span>
         </a>
         <nav class="main-nav" aria-label="Hauptnavigation">
