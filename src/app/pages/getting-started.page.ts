@@ -55,6 +55,7 @@ import { lang } from '../core/i18n';
             <thead><tr><th scope="col">Package</th><th scope="col">Version used</th><th scope="col">Verified statement</th><th scope="col">Source</th></tr></thead>
             <tbody>
               <tr><td><code>&#64;angular/core</code></td><td><code>{{ ng }}</code></td><td><code>linkedSignal</code>, <code>effect</code>, <code>toObservable</code>: <code>&#64;publicApi 20.0</code> · <code>resource</code>: <code>&#64;publicApi 22.0</code></td><td>JSDoc tags in the typings</td></tr>
+              <tr><td><code>&#64;angular/forms</code></td><td><code>{{ ng }}</code></td><td><code>&#64;angular/forms/signals</code> &amp; <code>&#64;angular/forms/signals/compat</code>: <code>&#64;publicApi 22.0</code></td><td>JSDoc tags in the typings</td></tr>
               <tr><td><code>&#64;ddtmm/angular-signal-generators</code></td><td><code>{{ gen }}</code></td><td>peerDependencies: <code>{{ peer }}</code></td><td>The package’s package.json</td></tr>
             </tbody>
           </table>
@@ -66,6 +67,7 @@ import { lang } from '../core/i18n';
         <h2>What’s next?</h2>
         <div class="next-grid">
           <a class="next-card" routerLink="/katalog"><strong>Catalog</strong><span>Filter all signals by category and use case.</span></a>
+          <a class="next-card" routerLink="/katalog" [queryParams]="{ cat: 'forms' }"><strong>Signal Forms</strong><span>Schemas, nesting, async validation, custom controls &amp; migration.</span></a>
           <a class="next-card" routerLink="/api"><strong>API reference</strong><span>Every signature at a glance.</span></a>
           <a class="next-card" routerLink="/signal/computed" fragment="demo"><strong>Try the timeline</strong><span>Two inputs, one derived output – step by step.</span></a>
           <a class="next-card" href="https://angular.dev/playground" target="_blank" rel="noopener"><strong>Angular Playground ↗</strong><span>Run your own code in the official browser playground.</span></a>
@@ -118,6 +120,7 @@ import { lang } from '../core/i18n';
             <thead><tr><th scope="col">Paket</th><th scope="col">Verwendete Version</th><th scope="col">Verifizierte Angabe</th><th scope="col">Quelle</th></tr></thead>
             <tbody>
               <tr><td><code>&#64;angular/core</code></td><td><code>{{ ng }}</code></td><td><code>linkedSignal</code>, <code>effect</code>, <code>toObservable</code>: <code>&#64;publicApi 20.0</code> · <code>resource</code>: <code>&#64;publicApi 22.0</code></td><td>JSDoc-Tags in den Typings</td></tr>
+              <tr><td><code>&#64;angular/forms</code></td><td><code>{{ ng }}</code></td><td><code>&#64;angular/forms/signals</code> &amp; <code>&#64;angular/forms/signals/compat</code>: <code>&#64;publicApi 22.0</code></td><td>JSDoc-Tags in den Typings</td></tr>
               <tr><td><code>&#64;ddtmm/angular-signal-generators</code></td><td><code>{{ gen }}</code></td><td>peerDependencies: <code>{{ peer }}</code></td><td>package.json des Pakets</td></tr>
             </tbody>
           </table>
@@ -129,6 +132,7 @@ import { lang } from '../core/i18n';
         <h2>Wie geht es weiter?</h2>
         <div class="next-grid">
           <a class="next-card" routerLink="/katalog"><strong>Katalog</strong><span>Alle Signals nach Kategorie und Anwendungsfall filtern.</span></a>
+          <a class="next-card" routerLink="/katalog" [queryParams]="{ cat: 'forms' }"><strong>Signal Forms</strong><span>Schemas, Verschachtelung, Async, Custom Controls &amp; Migration.</span></a>
           <a class="next-card" routerLink="/api"><strong>API-Referenz</strong><span>Alle Signaturen auf einen Blick.</span></a>
           <a class="next-card" routerLink="/signal/computed" fragment="demo"><strong>Zeitstrahl ausprobieren</strong><span>Zwei Eingaben, eine abgeleitete Ausgabe – Schritt für Schritt.</span></a>
           <a class="next-card" href="https://angular.dev/playground" target="_blank" rel="noopener"><strong>Angular Playground ↗</strong><span>Eigenen Code im offiziellen Browser-Playground ausführen.</span></a>

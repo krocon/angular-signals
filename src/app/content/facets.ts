@@ -12,6 +12,7 @@ function facet<T extends string>(id: T, de: string, en: string): Facet<T> {
 export const CATEGORIES: Category[] = [
   cat('core', 'ƒ', ['Grundlagen', 'Fundamentals'], ['Die Signal-Primitive aus @angular/core: Zustand halten, ableiten und darauf reagieren.', 'The signal primitives from @angular/core: hold state, derive from it and react to it.']),
   cat('interop', '⇄', ['RxJS & Async', 'RxJS & Async'], ['Brücken zwischen Signals, Observables, Promises und Ressourcen.', 'Bridges between signals, observables, promises and resources.']),
+  cat('forms', '▤', ['Signal Forms', 'Signal Forms'], ['Typsichere Formulare aus @angular/forms/signals: Schemas, Verschachtelung, Async, Custom Controls und Migration.', 'Type-safe forms from @angular/forms/signals: schemas, nesting, async validation, custom controls and migration.']),
   cat('timing', '◷', ['Zeit & Takt', 'Time & Rate'], ['Werte verzögern, drosseln oder in festen Intervallen erzeugen.', 'Delay or throttle values, or produce them at fixed intervals.']),
   cat('transform', '⟿', ['Transformation', 'Transformation'], ['Werte beim Schreiben umwandeln, filtern, akkumulieren oder verschachteln.', 'Transform, filter, accumulate or nest values as they are written.']),
   cat('state', '↺', ['Zustand & Verlauf', 'State & History'], ['Verlauf, Sequenzen und Methoden direkt am Signal.', 'History, sequences and methods directly on the signal.']),
@@ -24,6 +25,8 @@ export const CATEGORIES: Category[] = [
 export const USE_CASES: Facet<UseCaseId>[] = [
   facet('derived-state', 'Abgeleiteter Zustand', 'Derived state'),
   facet('user-input', 'Benutzereingaben', 'User input'),
+  facet('forms', 'Formulare', 'Forms'),
+  facet('validation', 'Validierung', 'Validation'),
   facet('rate-limiting', 'Rate-Limiting', 'Rate limiting'),
   facet('scheduling', 'Zeitsteuerung', 'Scheduling'),
   facet('async-data', 'Asynchrone Daten', 'Async data'),
@@ -44,6 +47,7 @@ export const CONCEPTS: Facet<ConceptId>[] = [
   facet('time', 'Zeitbasiert', 'Time-based'),
   facet('async', 'Asynchron', 'Asynchronous'),
   facet('rxjs', 'RxJS', 'RxJS'),
+  facet('schema', 'Schema & Regeln', 'Schema & rules'),
   facet('dom', 'DOM', 'DOM'),
   facet('injection-context', 'Injection Context', 'Injection context'),
 ];

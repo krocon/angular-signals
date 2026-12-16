@@ -134,7 +134,7 @@ import { NotFoundPage } from './not-found.page';
                 <div class="compare-grid">
                   @for (c of e.comparison; track $index) {
                     <div class="compare-card" [id]="'vergleich-' + $index">
-                      <span class="compare-kind">{{ c.kind === 'rxjs' ? tr('RxJS-Muster', 'RxJS pattern') : tr('Angular-Bordmittel', 'Built into Angular') }}</span>
+                      <span class="compare-kind">{{ compareLabel(c.kind) }}</span>
                       <h3>{{ c.title }}</h3>
                       <p [innerHTML]="c.text | md"></p>
                       @if (c.code) { <app-code-block [code]="c.code" lang="ts" [label]="tr('Zum Vergleich', 'For comparison')" /> }
@@ -209,7 +209,12 @@ export class DetailPage {
   readonly id = input.required<string>();
   readonly entry = computed(() => entryById(this.id()));
   readonly cat = computed(() => (this.entry() ? categoryOf(this.entry()!.category) : undefined));
-  readonly importLine = computed(() => (this.entry() ? `import { ${this.entry()!.name} } from '${this.entry()!.importPath}';` : ''));
+  readonly importLine = computed(() => {
+    const e = this.entry();
+    if (!e) return '';
+    const symbols = e.importSymbols?.length ? e.importSymbols.join(', ') : e.name;
+    return `import { ${symbols} } from '${e.importPath}';`;
+  });
   readonly activeSection = signal('demo');
   readonly fav = computed(() => this.prefs.isFavorite(this.id()));
   readonly related = computed(() => (this.entry()?.related ?? []).map(entryById).filter(e => !!e));
@@ -218,6 +223,11 @@ export class DetailPage {
   readonly next = computed(() => ENTRIES[this.index() + 1]);
   readonly useCase = useCaseLabel;
   readonly concept = conceptLabel;
+  compareLabel(kind: 'angular' | 'rxjs' | 'reactive-forms') {
+    if (kind === 'rxjs') return tr('RxJS-Muster', 'RxJS pattern');
+    if (kind === 'reactive-forms') return 'Reactive Forms';
+    return tr('Angular-Bordmittel', 'Built into Angular');
+  }
   readonly view = signal<'demo' | 'code'>('demo');
   readonly demo = signal<Type<unknown> | null>(null);
   readonly shared = signal(false);

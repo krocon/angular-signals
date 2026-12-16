@@ -25,6 +25,17 @@ export const NG_DOCS = {
   resource: { label: 'Angular Guide: resource', url: 'https://angular.dev/guide/signals/resource' },
   effect: { label: 'Angular Guide: Effects', url: 'https://angular.dev/guide/signals/effect' },
   rxjs: { label: 'Angular: RxJS-Interop', url: 'https://angular.dev/ecosystem/rxjs-interop' },
+  formsOverview: { label: 'Angular Guide: Signal Forms', url: 'https://angular.dev/guide/forms/signals/overview' },
+  formsModels: { label: 'Angular Guide: Form Models', url: 'https://angular.dev/guide/forms/signals/models' },
+  formsFieldState: { label: 'Angular Guide: Field State Management', url: 'https://angular.dev/guide/forms/signals/field-state-management' },
+  formsValidation: { label: 'Angular Guide: Signal Forms Validation', url: 'https://angular.dev/guide/forms/signals/validation' },
+  formsSchemas: { label: 'Angular Guide: Schemas & Composability', url: 'https://angular.dev/guide/forms/signals/schemas' },
+  formsLogic: { label: 'Angular Guide: Form Logic', url: 'https://angular.dev/guide/forms/signals/form-logic' },
+  formsCrossField: { label: 'Angular Guide: Cross-Field Logic', url: 'https://angular.dev/guide/forms/signals/cross-field-logic' },
+  formsAsync: { label: 'Angular Guide: Async Operations', url: 'https://angular.dev/guide/forms/signals/async-operations' },
+  formsSubmission: { label: 'Angular Guide: Form Submission', url: 'https://angular.dev/guide/forms/signals/form-submission' },
+  formsCustomControls: { label: 'Angular Guide: Custom Controls', url: 'https://angular.dev/guide/forms/signals/custom-controls' },
+  formsMigration: { label: 'Angular Guide: Migrating to Signal Forms', url: 'https://angular.dev/guide/forms/signals/migration' },
 };
 
 export const GEN_DOCS = {

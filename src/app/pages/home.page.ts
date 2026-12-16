@@ -24,7 +24,7 @@ import { DEMOS } from '../demos/registry';
         <form class="hero-search" role="search" (submit)="submit($event)">
           <label for="hero-q" class="sr-only">{{ tr('Signals durchsuchen', 'Search signals') }}</label>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="hero-q" type="search" [placeholder]="tr('z. B. debounce, undo, resize, rxjs …', 'e.g. debounce, undo, resize, rxjs …')" [value]="q()" (input)="q.set($any($event.target).value)" autocomplete="off">
+          <input id="hero-q" type="search" [placeholder]="tr('z. B. form, debounce, undo, validateAsync, rxjs …', 'e.g. form, debounce, undo, validateAsync, rxjs …')" [value]="q()" (input)="q.set($any($event.target).value)" autocomplete="off">
           <button type="submit" class="btn">{{ tr('Suchen', 'Search') }}</button>
         </form>
         @if (q()) {
@@ -32,9 +32,9 @@ import { DEMOS } from '../demos/registry';
         }
         <div class="quick-row" [attr.aria-label]="tr('Schnelleinstieg', 'Quick start')">
           <a class="quick-chip" routerLink="/signal/computed">computed</a>
+          <a class="quick-chip" routerLink="/signal/form">form</a>
+          <a class="quick-chip" routerLink="/signal/validateAsync">validateAsync</a>
           <a class="quick-chip" routerLink="/signal/debounceSignal">debounceSignal</a>
-          <a class="quick-chip" routerLink="/signal/throttleSignal">throttleSignal</a>
-          <a class="quick-chip" routerLink="/signal/timerSignal">timerSignal</a>
           <a class="quick-chip" routerLink="/signal/linkedSignal">linkedSignal</a>
           <a class="quick-chip" routerLink="/getting-started">Getting Started →</a>
         </div>

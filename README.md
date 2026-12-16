@@ -1,6 +1,6 @@
 # Angular Signals – Live-Labor & Referenz
 
-Interaktive Lern- und Nachschlageseite für Angular Signals und die Utilities aus
+Interaktive Lern- und Nachschlageseite für Angular Signals, Signal Forms (`@angular/forms/signals`) und die Utilities aus
 [`@ddtmm/angular-signal-generators`](https://github.com/DDtMM/angular-signal-generators).
 Gestaltet im Stil der „CSS Hacks“-Referenz (editlicious) und für Bildschirmaufnahmen (YouTube) optimiert.
 
@@ -48,7 +48,7 @@ Der Zeitstrahl zeigt keine nachgebaute Simulation, sondern zeichnet die **echten
 (`MarbleRecorder`: Eingaben aus den Event-Handlern, Ausgaben per `effect`). Wiedergabe, Pause, Schritt vor/zurück und
 Tempo arbeiten deterministisch auf dieser Aufzeichnung. Im Szenario-Editor lassen sich Zeitpunkte und Werte ändern;
 „Ausführen“ spielt die Eingaben in Echtzeit gegen die echten Signals ab und zeichnet die tatsächliche Ausgabe neu auf.
-Vorhanden für `computed` (zwei Eingaben), `debounceSignal`, `throttleSignal` und `timerSignal`.
+Vorhanden für `computed` (zwei Eingaben), `debounce` (Signal Forms), `debounceSignal`, `throttleSignal` und `timerSignal`.
 
 ## Deployment (https://krocon.de/angular-signals/)
 
@@ -71,5 +71,6 @@ npm run build:prod
 
 ## Quellen
 
-Alle API-Angaben stammen aus den Typings bzw. der `package.json` von `@angular/core 22.3.3` und
+Alle API-Angaben stammen aus den Typings bzw. der `package.json` von `@angular/core 22.3.3`,
+`@angular/forms 22.3.3` (`@angular/forms/signals` & `@angular/forms/signals/compat`) und
 `@ddtmm/angular-signal-generators 4.2.0`. Standardwerte, die nur im Quellcode stehen (z. B. Spring/Tween-Defaults), sind als „laut Quellcode“ markiert.

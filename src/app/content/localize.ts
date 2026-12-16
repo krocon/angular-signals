@@ -19,6 +19,8 @@ const TERM_EN: Record<string, string> = {
   'Seiteneffekt': 'side effect',
   'Methode': 'method',
   'Aktion': 'action',
+  'raw (Texteingabe)': 'raw (text input)',
+  'name (Signal-Feld)': 'name (signal field)',
 };
 const term = (s: string) => TERM_EN[s] ?? s;
 

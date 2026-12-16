@@ -9,6 +9,7 @@ export type EntrySource = 'angular' | 'ddtmm';
 export type CategoryId =
   | 'core'
   | 'interop'
+  | 'forms'
   | 'timing'
   | 'transform'
   | 'state'
@@ -20,6 +21,8 @@ export type CategoryId =
 export type UseCaseId =
   | 'derived-state'
   | 'user-input'
+  | 'forms'
+  | 'validation'
   | 'rate-limiting'
   | 'scheduling'
   | 'async-data'
@@ -38,6 +41,7 @@ export type ConceptId =
   | 'time'
   | 'async'
   | 'rxjs'
+  | 'schema'
   | 'injection-context'
   | 'dom'
   | 'transformed';
@@ -75,8 +79,8 @@ export interface CodeSample {
 }
 
 export interface Comparison {
-  /** e.g. "Angular-Bordmittel" or "RxJS" */
-  kind: 'angular' | 'rxjs';
+  /** e.g. "Angular-Bordmittel", "RxJS" or "Reactive Forms" */
+  kind: 'angular' | 'rxjs' | 'reactive-forms';
   title: string;
   text: string;
   code?: string;
@@ -120,6 +124,8 @@ export interface SignalEntry {
   name: string;
   source: EntrySource;
   importPath: string;
+  /** Optional symbols shown in the detail page's import block (defaults to `[name]`). */
+  importSymbols?: string[];
   category: CategoryId;
   useCases: UseCaseId[];
   concepts: ConceptId[];

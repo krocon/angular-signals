@@ -1,6 +1,8 @@
 import { SignalEntry } from '../core/models';
 import { ANGULAR_CORE_ENTRIES } from './angular-core';
+import { ANGULAR_FORMS_ENTRIES } from './angular-forms';
 import { EN_ANGULAR_CORE } from './en/angular-core';
+import { EN_ANGULAR_FORMS } from './en/angular-forms';
 import { EN_BROWSER } from './en/generators-browser';
 import { EN_MISC } from './en/generators-misc';
 import { EN_STATE } from './en/generators-state';
@@ -15,11 +17,12 @@ import { localize } from './localize';
 
 export * from './facets';
 
-const EN = { ...EN_ANGULAR_CORE, ...EN_TIMING, ...EN_TRANSFORM, ...EN_STATE, ...EN_BROWSER, ...EN_MISC };
+const EN = { ...EN_ANGULAR_CORE, ...EN_ANGULAR_FORMS, ...EN_TIMING, ...EN_TRANSFORM, ...EN_STATE, ...EN_BROWSER, ...EN_MISC };
 
 /** All entries; their text fields follow the current language (see `localize`). */
 export const ENTRIES: SignalEntry[] = [
   ...ANGULAR_CORE_ENTRIES,
+  ...ANGULAR_FORMS_ENTRIES,
   ...TIMING_ENTRIES,
   ...TRANSFORM_ENTRIES,
   ...STATE_ENTRIES,
